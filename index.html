@@ -195,27 +195,29 @@ nav [aria-current]{color:var(--tag)}
 html:has(#welcome[open]){overflow:hidden}
 #welcome{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0 var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));border:0;overflow:auto;color:var(--board);background-color:var(--wall);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:100% 28px,72px 56px,72px 56px;background-position:0 0,0 0,36px 28px;background-repeat:repeat;outline:0;text-align:center}
 #welcome[open]{display:flex;flex-direction:column}#welcome::backdrop{background:none}
-#welcome .skip{position:absolute;top:calc(var(--s3) + env(safe-area-inset-top));right:var(--s4);color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream);background:var(--wall)}#welcome .skip:hover{background:var(--grout)}
 .meet{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--s5);width:100%;max-width:440px;margin:auto;padding-top:var(--s5)}
 .meet figure{margin:0 calc(-1*var(--s4))}
-.meet svg{display:block;width:min(100%,360px,44vh);margin:0 auto -1px;filter:drop-shadow(0 6px 5px #0003)}
-.meet .lip{padding:15px var(--s2) 14px;font:800 18px/1.35 var(--sign);color:var(--ink)}.meet .lip{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:0 var(--s5)}
-.meet h2{margin:0 0 var(--s2);font:900 italic clamp(36px,11vw,48px)/.98 var(--sign);color:var(--cream);text-wrap:balance}
-.meet p{margin:0 auto var(--s5);max-width:34ch;text-wrap:balance}
-.meet .btn{width:100%;max-width:340px;min-height:56px;font-size:19px;box-shadow:0 3px 0 #07302799}.meet .btn i{display:inline-block;font-style:normal;margin-left:6px;transition:transform .16s}
-@media(hover:hover){.meet .btn:hover i{transform:translateX(4px)}}
-@media(min-width:900px),(max-height:520px) and (min-width:600px){.meet{flex-direction:row;align-items:center;gap:56px;max-width:980px}.meet figure,.meet>div{flex:1;margin:0}.meet>div{text-align:left}.meet p{margin-left:0}.meet figure{order:2}.meet svg{width:min(100%,430px,58vh)}.meet .lip{border-radius:var(--r)}}
-@media(min-width:700px) and (min-height:900px) and (max-width:899px){.meet{max-width:560px}.meet svg{width:440px}.meet h2{font-size:60px}.meet p{font-size:20px}}
-@media(max-height:700px){.hang{padding-top:16px}.hang b{font-size:44px;padding:4px 20px 9px 17px}.hang::before,.hang::after{height:18px}.meet{gap:var(--s4);padding-top:var(--s3)}.meet svg{width:min(100%,32vh)}.meet .lip{padding:12px 0 10px}.meet p{margin-bottom:var(--s4)}#welcome{padding-bottom:var(--s4)}}
-@media(min-width:900px){.meet svg{width:min(100%,430px,56vh)}.meet h2{font-size:64px}.meet p{font-size:20px}}
-
-@media(max-height:520px){.hang{display:none}.meet{padding-top:var(--s3)}.meet svg{width:min(100%,56vh)}}
-@media(max-width:340px) and (max-height:700px){.meet svg{width:29vh}}
+.meet svg{display:block;width:min(100%,400px,44vh);margin:0 auto -4px;overflow:visible}
+.meet .lip{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:0 var(--s5);padding:15px var(--s2) 14px;font:800 18px/1.35 var(--sign);color:var(--ink)}
+.meet h2{margin:0 0 var(--s3);font:900 italic clamp(38px,11.5vw,50px)/.98 var(--sign);color:var(--cream);text-wrap:balance}
+.meet p{margin:0 auto var(--s5);max-width:34ch;font-size:18px;text-wrap:balance}
+.go{display:grid;gap:var(--s3);max-width:340px;margin:auto}.go .btn{min-height:54px;font-size:18px}.go .btn:first-child{box-shadow:0 3px 0 #07302799}.go .btn:active{transform:translateY(2px)}
+.go .skip{min-height:48px;color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}.go .skip:hover{background:var(--grout)}.go i{display:inline-block;font-style:normal;margin-left:6px;transition:transform .16s}
+@media(hover:hover){.go .btn:hover i{transform:translateX(4px)}}
+@media(max-height:740px){.hang{padding-top:16px}.hang b{font-size:44px;padding:4px 20px 9px 17px}.hang::before,.hang::after{height:18px}.meet{gap:var(--s4);padding-top:var(--s3)}.meet svg{width:min(100%,38vh)}.meet .lip{padding:11px 0 9px}.meet h2{font-size:36px}.meet p{margin-bottom:var(--s4);font-size:17px}.go{grid-template-columns:1fr auto}.go .btn,.go .skip{min-height:52px}#welcome{padding-bottom:var(--s4)}}
+@media(max-width:340px) and (max-height:600px){.meet svg{width:30vh}}
+@media(min-width:700px) and (min-height:900px) and (max-width:899px){.meet{max-width:560px}.meet svg{width:480px}.meet h2{font-size:62px}.meet p{font-size:20px}}
+@media(min-width:900px),(max-height:520px) and (min-width:600px){.meet{flex-direction:row;align-items:center;gap:64px;max-width:1000px}.meet figure,.meet>div{flex:1;margin:0}.meet>div{text-align:left}.meet p,.go{margin-left:0}.meet figure{order:2}.meet svg{width:min(100%,460px,58vh)}.meet .lip{border-radius:var(--r)}.go{grid-template-columns:1fr auto;max-width:360px}.go .skip{min-height:54px;padding:0 var(--s5)}}
+@media(min-width:900px){.meet h2{font-size:66px}.meet p{font-size:20px}}
+@media(max-height:520px){.hang{display:none}.meet{padding-top:var(--s3)}.meet svg{width:min(100%,60vh)}.meet h2{font-size:38px}}
+/* The basket arrives, the products settle in, then the words, then the buttons. */
 @media(prefers-reduced-motion:no-preference){
-.meet .in1{animation:arrive .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*60ms + .1s)}
-.meet h2,.meet p,.meet .btn{animation:rise .45s ease-out .35s both}.meet p{animation-delay:.45s}.meet .btn{animation-delay:.55s}
+.meet .bask,.meet .lip{animation:fade .4s ease-out both}
+.meet .in1{animation:arrive .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*45ms + .15s)}
+.meet h2,.meet p,.go .btn{animation:rise .45s ease-out .4s both}.meet p{animation-delay:.5s}.go .btn{animation-delay:.62s}.go .skip{animation-delay:.7s}
 #welcome{transition:opacity .38s ease}.meet{transition:transform .38s ease,opacity .25s ease}
 #welcome.bye{opacity:0}.bye .meet{transform:translateY(-22px);opacity:0}}
+@keyframes fade{from{opacity:0}}
 @keyframes arrive{from{transform:translateY(-26px);opacity:0}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
 @media print{#welcome{display:none!important}}
@@ -223,14 +225,28 @@ html:has(#welcome[open]){overflow:hidden}
 </head>
 <body>
 <dialog id="welcome" aria-labelledby="hello" tabindex="-1">
-<div class="hang" aria-hidden="true"><b>SCF</b></div><button class="btn skip" data-enter="now">Skip</button>
-<div class="meet"><figure><svg viewBox="24 2 312 290" aria-hidden="true"><path d="M58 172C64 10 296 10 302 172" fill="none" stroke="#a39874" stroke-width="9" stroke-linecap="round"/><clipPath id="rim"><path d="M0-40h360v220H0z"/></clipPath><g clip-path="url(#rim)"><g id="goods"></g></g><path d="M44 186h272l-24 106H68z" fill="#c8372b"/><path d="M44 186h272l-3 12H47z" fill="#0002"/><path d="M34 170h292a5 5 0 015 5v13a5 5 0 01-5 5H34a5 5 0 01-5-5v-13a5 5 0 015-5z" fill="#a92c21"/><path d="M92 212l5 60M127 212l3 60M162 212l1 60M198 212l-1 60M233 212l-3 60M268 212l-5 60" stroke="#f6efdc" stroke-width="10" stroke-linecap="round"/></svg><figcaption class="lip"><span>Food</span><span>Supplements</span><span>Skincare</span><span>Makeup</span><span>Hair &amp; body</span><span>Household</span></figcaption></figure>
-<div><h2 id="hello">A better way to shop smarter.</h2><p>Explore everyday products, discover ingredients, and find what works for you.</p><button class="btn" data-enter>Explore the site <i aria-hidden="true">→</i></button></div></div>
+<div class="hang" aria-hidden="true"><b>SCF</b></div>
+<div class="meet"><figure><svg viewBox="0 0 400 304" aria-hidden="true"><defs><radialGradient id="glow"><stop stop-color="#f5cf57" stop-opacity=".17"/><stop offset="1" stop-color="#f5cf57" stop-opacity="0"/></radialGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#c8372b"/><stop offset="1" stop-color="#ad2d22"/></linearGradient></defs>
+<ellipse cx="200" cy="150" rx="200" ry="150" fill="url(#glow)"/>
+<g class="bask"><path d="M82 184C86 24 314 24 318 184" fill="none" stroke="#cfc4a4" stroke-width="8" stroke-linecap="round"/><path d="M66 176h268v22H66z" fill="#7c2018"/></g>
+<g transform="translate(62 46) scale(1)"><g class="in1" style="--i:0"><path d="M24 66q0-10 10-10h32q10 0 10 10v72q0 12-12 12H36q-12 0-12-12z" fill="#c9b3e0"/><path d="M44 38h12v18H44z" fill="#7b5aa3"/><path d="M28 26h34q6 0 6 6v8H40q-2-6-12-6z" fill="#7b5aa3"/><path d="M24 86h52v36H24z" fill="#f7f1fc"/></g></g>
+<g transform="translate(104 28) scale(1.12)"><g class="in1" style="--i:1"><path d="M22 52h40v98H22z" fill="#f8fbff"/><path d="M62 52l18-8v98l-18 8z" fill="#c4d4e6"/><path d="M22 52l8-30h40l-8 30z" fill="#3f8fd2"/><path d="M62 52l8-30 10 22z" fill="#2a6ca6"/><path d="M30 10h40v16H30z" fill="#2a6ca6"/><path d="M22 96q10-9 20 0t20 0v54H22z" fill="#3f8fd2"/><path d="M62 96l18-10v56l-18 8z" fill="#2a6ca6"/></g></g>
+<g transform="translate(159 31) scale(1.1)"><g class="in1" style="--i:2"><path d="M40 24h20v16q0 8 9 16 9 9 9 20v62q0 12-12 12H34q-12 0-12-12V76q0-11 9-20 9-8 9-16z" fill="#ff9a1f"/><rect x="37" y="8" width="26" height="17" rx="3" fill="#17713f"/><path d="M22 84h56v44H22z" fill="#fff8e2"/><circle cx="50" cy="106" r="17" fill="#f47a1f"/><circle cx="50" cy="106" r="13" fill="#ffe7bd"/><path d="M50 106V94M50 106l10-6M50 106l10 6M50 106v12M50 106l-10 6M50 106l-10-6" stroke="#f47a1f" stroke-width="3"/><path d="M30 70q2-8 8-13" stroke="#ffd08a" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>
+<g transform="translate(216 40) scale(1.04)"><g class="in1" style="--i:3"><path d="M32 76q0-10 8-14V48h20v16q8 4 8 14v62q0 12-12 12H44q-12 0-12-12z" fill="#3f8fd2"/><path d="M38 48V26h34v10H60v12z" fill="#d9281e"/><path d="M38 30H24v7h14z" fill="#26221e"/><path d="M62 38l8 16" stroke="#26221e" stroke-width="5" stroke-linecap="round"/><path d="M32 88h36v36H32z" fill="#fffdf6"/></g></g>
+<g transform="translate(59 97) scale(0.74)"><g class="in1" style="--i:4"><path d="M22 56q0-10 10-10h36q10 0 10 10v82q0 12-12 12H34q-12 0-12-12z" fill="#f2a516"/><rect x="26" y="22" width="48" height="24" rx="4" fill="#fff8e2"/><path d="M34 25v18M42 25v18M50 25v18M58 25v18M66 25v18" stroke="#0003" stroke-width="2"/><path d="M22 74h56v48H22z" fill="#fffdf6"/></g></g>
+<g transform="translate(99 94) scale(0.8)"><g class="in1" style="--i:5"><path d="M24 20h52l-8 104H32z" fill="#ff9a1f"/><path d="M24 14h52v8H24z" fill="#d97a08"/><rect x="33" y="124" width="34" height="26" rx="3" fill="#fff8e2"/><circle cx="50" cy="54" r="13" fill="#fff1a8"/><path d="M50 34v-6M50 80v-6M30 54h-3M73 54h-3M36 40l-3-3M64 40l3-3M36 68l-3 3M64 68l3 3" stroke="#fff1a8" stroke-width="4" stroke-linecap="round"/></g></g>
+<g transform="translate(155 85) scale(0.74)"><g class="in1" style="--i:6"><path d="M14 98h72v40q0 12-12 12H26q-12 0-12-12z" fill="#f2c4b3"/><rect x="11" y="78" width="78" height="22" rx="4" fill="#9b4f3c"/></g></g>
+<g transform="translate(205 98) scale(0.76)"><g class="in1" style="--i:7"><path d="M28 34h44l-4 104q0 12-10 12H42q-10 0-10-12z" fill="#e4572e"/><path d="M26 18h48v18H26z" fill="#fff1cf"/><path d="M30 72h40l-2 44H32z" fill="#fff1cf"/></g></g>
+<g class="bask"><path d="M68 194h264l-18 101a7 7 0 01-7 6H93a7 7 0 01-7-6z" fill="url(#red)"/><path d="M68 194h264l-2 11H70z" fill="#00000026"/><path d="M107 222l7 58M138 222l5 58M169 222l2 58M200 222v58M231 222l-2 58M262 222l-5 58M293 222l-7 58" stroke="#f3ecda" stroke-width="8" stroke-linecap="round"/><rect x="56" y="180" width="288" height="18" rx="6" fill="#c8372b"/><rect x="62" y="183" width="276" height="3" rx="1.5" fill="#fff8e2" opacity=".28"/></g>
+<g transform="translate(5 207) scale(0.62)"><g class="in1" style="--i:8"><path d="M28 80q0-10 10-10h24q10 0 10 10v60q0 10-10 10H38q-10 0-10-10z" fill="#b5651d"/><rect x="38" y="42" width="24" height="28" rx="3" fill="#26221e"/><path d="M42 42V24q0-12 8-12t8 12v18z" fill="#d9281e"/><path d="M28 94h44v36H28z" fill="#fff1cf"/><path d="M34 78q1-4 5-4" stroke="#e8a566" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>
+<g transform="translate(319 207) scale(0.62)"><g class="in1" style="--i:9"><path d="M30 92h40v58H30z" fill="#26221e"/><path d="M34 70h32v22H34z" fill="#d79b45"/><path d="M38 70V40q12-18 24-10v40z" fill="#c92b3a"/><path d="M30 106h40v26H30z" fill="#fff1cf"/></g></g>
+<g transform="translate(352 228) scale(0.48)"><g class="in1" style="--i:10"><path d="M24 92q0-10 10-10h32q10 0 10 10v48q0 10-10 10H34q-10 0-10-10z" fill="#c92b3a"/><path d="M38 82l3-60h18l3 60z" fill="#26221e"/><path d="M24 102h52v28H24z" fill="#fff1cf"/></g></g></svg><figcaption class="lip"><span>Food</span><span>Supplements</span><span>Skincare</span><span>Makeup</span><span>Hair &amp; body</span><span>Household</span></figcaption></figure>
+<div><h2 id="hello">A better way to shop smarter.</h2><p>Explore everyday products, discover ingredients, and find what works for you.</p><div class="go"><button class="btn" data-enter>Explore the site <i aria-hidden="true">→</i></button><button class="btn quiet skip" data-enter="now">Skip</button></div></div></div>
 </dialog>
 <script>
 // Runs before the shop is drawn, so the home page never flashes first. Shared product links skip the welcome.
 (()=>{
-  const w=document.getElementById('welcome'),K='scf.welcomed';let seen=false;
+  const w=document.getElementById('welcome'),K='scf.welcome2';let seen=false;
   for(const s of ['localStorage','sessionStorage'])try{seen=seen||!!window[s].getItem(K)}catch{}
   if(seen||!w.showModal||/[?&]p=/.test(location.search)){w.remove();return}
   w.showModal();w.focus({preventScroll:true});
@@ -253,12 +269,12 @@ html:has(#welcome[open]){overflow:hidden}
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="labelFile" accept="image/*" hidden>
 <main><div id="reader"></div><div id="cam"><button class="btn" id="flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg><span>Flash on</span></button><button class="btn quiet" id="lens" hidden>Switch camera</button><button class="btn dark" id="stop" aria-label="Stop camera" hidden>Stop</button></div><div id="status" role="status"></div><div id="view"></div></main>
 <footer>Product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a> and <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener">Open Products Facts</a>, written by volunteers under the Open Database License. Some lists come from <a href="https://open.fda.gov" target="_blank" rel="noopener">FDA</a> and <a href="https://dsld.od.nih.gov" target="_blank" rel="noopener">NIH</a> labels. It can be wrong or old, so check the package, especially for allergies. This app gives general information, not medical advice. It can't tell you if a product causes or prevents cancer.</footer>
-<script src="engine.js?v15"></script>
-<script src="app.js?v15"></script>
-<script src="lists.js?v15"></script>
-<script src="swaps.js?v15"></script>
-<script src="logic.js?v15"></script>
-<script src="extras.js?v15"></script>
-<script src="screens.js?v15"></script>
+<script src="engine.js?v16"></script>
+<script src="app.js?v16"></script>
+<script src="lists.js?v16"></script>
+<script src="swaps.js?v16"></script>
+<script src="logic.js?v16"></script>
+<script src="extras.js?v16"></script>
+<script src="screens.js?v16"></script>
 </body>
 </html>
