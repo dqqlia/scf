@@ -32,3 +32,6 @@ Add an object to `items` in `data/ingredients.json`:
 | `ev`, `refs` | evidence strength, and keys from `refs` |
 
 Only add references you have opened and checked. The ratings were written with AI and have not been checked by a toxicologist.
+
+## Style system
+All design values live in `:root` in `index.html`: spacing `--s1` to `--s6` (4 to 32px), type `--t1` to `--t3`, `--body`, `--small`, `--tiny`, corners `--r` and `--r2`, and lines `--cut` and `--dot`. Buttons: `.btn` is the main action, `.quiet` the second choice, `.back` goes back, `.dark` is search and stop, `.wide` fills the row.

@@ -9,7 +9,7 @@ const link=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}<
 const row=(name,meta,s,attr)=>`<button class="ir" ${attr}><span><b>${esc(name)}</b><small>${esc(meta)}</small></span>${chip(s)}</button>`;
 const CTX={leave:'left on skin',rinse:'washed off',eat:'eaten'};
 let backTo=null; // where "Back" goes from an ingredient page
-const backBtn=()=>backTo?`<button class="btn" id="back">${esc(backTo.label)}</button>`:'';
+const backBtn=()=>backTo?`<button class="btn back" id="back">${esc(backTo.label)}</button>`:'';
 const wireBack=()=>{const b=$('#back');if(b)b.onclick=()=>{backTo.go();scrollTo(0,0)}};
 
 function ingredientRows(r){
@@ -19,8 +19,8 @@ function showIng(id){
   const e=Engine.get(id);if(!e)return;run++;inside(true);say('');
   const main=e.l??e.f,r=Engine.risk(main),rows=[['Left on skin',e.l],['Washed off',e.r],['Eaten',e.f]].filter(x=>x[1]!=null);
   $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>${esc(e.n)}</h2><p class="meta">${esc(e.cls)}</p>${backBtn()}
-  <div class="score ${r[1]}"><strong>${main}</strong><span${r[0].length>8?' class="long"':''}>${r[0]} risk</span></div>
-  <dl class="facts">${rows.map(([l,v])=>`<div><dt>${l}</dt><span class="dots"></span><dd>${v} of 100, ${Engine.risk(v)[0].toLowerCase()} risk</dd></div>`).join('')}</dl><p class="meta">Higher is safer. The big number is for ${e.l!=null?'products left on skin':'eating it'}.</p>
+  <div class="score ${r[1]}"><strong>${main}</strong><span${r[0].length>6?' class="long"':''}>${r[0]} risk</span></div>
+  <dl class="facts">${rows.map(([l,v])=>`<div><dt>${l}</dt><span class="dots"></span><dd>${v}, ${Engine.risk(v)[0].toLowerCase()} risk</dd></div>`).join('')}</dl><p class="meta">Out of 100, and higher is safer. The big number is for ${e.l!=null?'products left on skin':'eating it'}.</p>
   <h3>What it does</h3><p>${esc(e.w)}</p>${e.b?`<p><b>Benefit:</b> ${esc(e.b)}</p>`:''}
   <h3>Possible side effects</h3><p>${esc(e.se)}</p>
   <h3>Irritation and allergy</h3><p>${e.act?'<b>Known problem.</b> ':''}${esc(e.sk)}</p>
@@ -30,13 +30,13 @@ function showIng(id){
   <h3>OK for every day?</h3><p>${esc(e.d)}</p>${e.rule?`<h3>Rules</h3><p>${esc(e.rule)}</p>`:''}
   <h3>How good is the evidence?</h3><p>${EV[e.ev]}</p>
   ${e.refs.length?`<h3>References</h3><ol>${e.refs.map(k=>{const x=Engine.ref(k);return `<li>${link(x.u,x.t)}<br><span class="meta">${esc(x.s)}</span></li>`}).join('')}</ol><p class="meta">These are for the topic as a whole. A paper may cover a group of related ingredients.</p>`:'<h3>References</h3><p>No paper has been picked for this one yet, so treat the score as a general guide.</p>'}
-  <h3>Look it up live</h3><div class="row"><button class="btn" id="pm">Search PubMed</button><button class="btn" id="pc">Hazard labels</button></div><div id="live"></div>
+  <h3>Look it up live</h3><div class="acts"><button class="btn" id="pm">Search PubMed</button><button class="btn quiet" id="pc">Hazard labels</button></div><div id="live"></div>
   ${e.aka.length?`<h3>Also covers</h3><p class="ing">${esc(e.aka.join(', '))}</p>`:''}</div>`;
   wireBack();wireLive(e.n);
 }
 function showUnknown(name){
   run++;inside(true);say('');
-  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>${esc(name)}</h2><p class="note"><b>Not rated yet.</b> We have no score for this one, and we won't guess. You can look at real research below.</p>${backBtn()}<h3>Look it up live</h3><div class="row"><button class="btn" id="pm">Search PubMed</button><button class="btn" id="pc">Hazard labels</button></div><div id="live"></div></div>`;
+  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>${esc(name)}</h2><p class="note"><b>Not rated yet.</b> We have no score for this one, and we won't guess. You can look at real research below.</p>${backBtn()}<h3>Look it up live</h3><div class="acts"><button class="btn" id="pm">Search PubMed</button><button class="btn quiet" id="pc">Hazard labels</button></div><div id="live"></div></div>`;
   wireBack();wireLive(name);
 }
 function wireLive(name){
@@ -75,10 +75,10 @@ let labels=load('labels',[]);
 const KINDS=[['food','Food or drink'],['supps','Supplement'],['skin','Skincare'],['makeup','Makeup'],['beauty','Hair, body or hygiene'],['house','Household']];
 function showLabel(pre={}){
   run++;inside(true);say('');
-  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Check a label</h2><p>Take a clear photo of the ingredient list, or paste it in.</p><button class="btn" id="lp">Ingredient photo</button>
+  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Check a label</h2><p>Take a clear photo of the ingredient list, or paste it in.</p><button class="btn wide" id="lp">Ingredient photo</button>
   <h3>Name</h3><input type="text" id="ln" placeholder="For example, my face cream" aria-label="Product name" value="${esc(pre.name||'')}">
   <h3>Type</h3><select id="lk" aria-label="Product type">${KINDS.map(([v,l])=>`<option value="${v}"${v===(pre.kind||kind)?' selected':''}>${l}</option>`).join('')}</select>
-  <h3>Ingredients</h3><textarea id="lt" rows="8" aria-label="Ingredients" placeholder="Water, glycerin, …">${esc(pre.text||'')}</textarea><p class="meta">Photos can be misread, so compare the text with the package before you check it. The photo never leaves your phone.</p><button class="btn" id="lc">Check ingredients</button></div>`;
+  <h3>Ingredients</h3><textarea id="lt" rows="8" aria-label="Ingredients" placeholder="Water, glycerin, …">${esc(pre.text||'')}</textarea><p class="meta">Photos can be misread, so compare the text with the package before you check it. The photo never leaves your phone.</p><button class="btn wide" id="lc">Check ingredients</button></div>`;
   $('#lp').onclick=()=>$('#labelFile').click();
   $('#lc').onclick=()=>{
     const text=$('#lt').value.trim(),k=$('#lk').value;if(!Engine.parse(text).length)return say('Add the ingredient list first.');
@@ -120,7 +120,7 @@ async function showCompare(){
   ${line('High risk',x=>cnt(x,y=>y.score!=null&&y.score<40))}${line('Moderate risk',x=>cnt(x,y=>y.score>=40&&y.score<65))}
   ${line('Known irritants or allergens',x=>x.r?.total&&x.r.ctx!=='eat'?cnt(x,y=>y.entry&&(y.entry.act||y.entry.cls==='Fragrance ingredient')):'Not checked')}
   ${line('Biggest concern',x=>x.r?.cuts[0]?`<button class="lk" data-ing="${x.r.cuts[0].r.entry.id}">${esc(x.r.cuts[0].r.entry.n)}</button>`:x.r?.total?'None found':'?')}
-  </tbody></table><div class="row">${a.map(x=>`<button class="btn" data-uncmp="${esc(x.p.code)}">Remove ${esc(title(x.p).slice(0,24))}</button>`).join('')}</div><p class="meta">The winner is picked by ingredients only. For food, look at the overall score too, because it includes nutrition.${a.some(x=>x.gone)?' One product could not load. Try again in a minute.':''}</p></div>${shelf(a.map(x=>x.p))}`;
+  </tbody></table><div class="row">${a.map(x=>`<button class="btn quiet" data-uncmp="${esc(x.p.code)}">Remove ${esc(title(x.p).slice(0,24))}</button>`).join('')}</div><p class="meta">The winner is picked by ingredients only. For food, look at the overall score too, because it includes nutrition.${a.some(x=>x.gone)?' One product could not load. Try again in a minute.':''}</p></div>${shelf(a.map(x=>x.p))}`;
   backTo={label:'Back to compare',go:showCompare};
 }
 
