@@ -9,7 +9,7 @@ const HOST={food:'https://world.openfoodfacts.org',beauty:'https://world.openbea
 const base=k=>k==='house'?'house':['skin','beauty','makeup'].includes(k)?'beauty':'food';
 const isSupp=p=>!!p.supp||(p.categories_tags||[]).includes('en:dietary-supplements');
 const FIELDS='code,product_name,product_name_en,brands,image_front_small_url,quantity,nutriscore_grade,nova_group,additives_tags,nutrient_levels,nutriments,ingredients_text,ingredients_text_en,allergens_tags,categories_tags,labels_tags,last_modified_t,data_sources_tags';
-const ready=fetch('data/ingredients.json?v12').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
+const ready=fetch('data/ingredients.json?v14').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
 
 // The newer search uses other field names; turn its results into the usual shape.
 const SFIELDS=FIELDS+',categories,labels,additives';
@@ -196,8 +196,8 @@ const shelf=a=>`<div class="shelves">${a.map(p=>item(p)).join('')}</div>`;
 const lab=(x,y,t,c='#fff',z=13)=>t.split('|').map((l,i)=>`<text x="${x}" y="${y+i*z}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-size="${z}" fill="${c}">${l}</text>`).join('');
 const pill=(c,cap,t,ink)=>`<path d="M22 56q0-10 10-10h36q10 0 10 10v82q0 12-12 12H34q-12 0-12-12z" fill="${c}"/><rect x="26" y="22" width="48" height="24" rx="4" fill="${cap}"/><path d="M34 25v18M42 25v18M50 25v18M58 25v18M66 25v18" stroke="#0003" stroke-width="2"/><path d="M22 74h56v48H22z" fill="#fffdf6"/>${lab(50,105,t,ink,20)}`;
 const DRAW={
- food:[['Granola',`<path d="M16 18h60v132H16z" fill="#e4572e"/><path d="M76 18l12-8v132l-12 8z" fill="#a93a19"/><path d="M16 18l12-8h60l-12 8z" fill="#f58a63"/><path d="M16 30h60v34H16z" fill="#fff1cf"/>${lab(46,53,'OATY','#a93a19',22)}<path d="M20 104h52q-3 32-26 32t-26-32z" fill="#2d5da8"/><path d="M22 104q6-14 14-8 8-12 16-2 12-6 18 10z" fill="#d79b45"/><circle cx="36" cy="99" r="4" fill="#5a2a72"/><circle cx="55" cy="98" r="4" fill="#c92b3a"/><path d="M58 92l16-22" stroke="#d8dde0" stroke-width="4" stroke-linecap="round"/>`],
- ['Milk',`<path d="M22 52h40v98H22z" fill="#f8fbff"/><path d="M62 52l18-8v98l-18 8z" fill="#c4d4e6"/><path d="M22 52l8-30h40l-8 30z" fill="#3f8fd2"/><path d="M62 52l8-30 10 22z" fill="#2a6ca6"/><path d="M30 10h40v13H30z" fill="#2a6ca6"/><path d="M22 96q10-9 20 0t20 0v54H22z" fill="#3f8fd2"/>${lab(42,82,'MOO','#1f5688',22)}<path d="M62 96l18-10v56l-18 8z" fill="#2a6ca6"/>`],
+ food:[['Granola',`<path d="M16 18h60v142H16z" fill="#e4572e"/><path d="M76 18l12-8v142l-12 8z" fill="#a93a19"/><path d="M16 18l12-8h60l-12 8z" fill="#f58a63"/><path d="M16 30h60v34H16z" fill="#fff1cf"/>${lab(46,53,'OATY','#a93a19',22)}<path d="M20 104h52q-3 32-26 32t-26-32z" fill="#2d5da8"/><path d="M22 104q6-14 14-8 8-12 16-2 12-6 18 10z" fill="#d79b45"/><circle cx="36" cy="99" r="4" fill="#5a2a72"/><circle cx="55" cy="98" r="4" fill="#c92b3a"/><path d="M58 92l16-22" stroke="#d8dde0" stroke-width="4" stroke-linecap="round"/>`],
+ ['Milk',`<path d="M22 52h40v98H22z" fill="#f8fbff"/><path d="M62 52l18-8v98l-18 8z" fill="#c4d4e6"/><path d="M22 52l8-30h40l-8 30z" fill="#3f8fd2"/><path d="M62 52l8-30 10 22z" fill="#2a6ca6"/><path d="M30 10h40v14H30z" fill="#2a6ca6"/><path d="M22 96q10-9 20 0t20 0v54H22z" fill="#3f8fd2"/>${lab(42,82,'MOO','#1f5688',22)}<path d="M62 96l18-10v56l-18 8z" fill="#2a6ca6"/>`],
  ['Peanut butter',`<path d="M20 50q-6 6-6 16v72q0 12 12 12h48q12 0 12-12V66q0-10-6-16z" fill="#c07a33"/><path d="M22 58q-4 4-4 12v20" stroke="#e8b271" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="18" y="26" width="64" height="24" rx="4" fill="#d9281e"/><path d="M26 28v20M34 28v20M42 28v20M50 28v20M58 28v20M66 28v20M74 28v20" stroke="#a81a12" stroke-width="2"/><path d="M14 78h72v46H14z" fill="#fff1cf"/>${lab(50,100,'NUTTY|SPREAD','#7a4315',17)}`],
  ['Orange juice',`<path d="M40 24h20v16q0 8 9 16 9 9 9 20v62q0 12-12 12H34q-12 0-12-12V76q0-11 9-20 9-8 9-16z" fill="#ff9a1f"/><rect x="37" y="8" width="26" height="17" rx="3" fill="#17713f"/><path d="M22 84h56v44H22z" fill="#fff8e2"/><circle cx="50" cy="106" r="17" fill="#f47a1f"/><circle cx="50" cy="106" r="13" fill="#ffe7bd"/><path d="M50 106V94M50 106l10-6M50 106l10 6M50 106v12M50 106l-10 6M50 106l-10-6" stroke="#f47a1f" stroke-width="3"/><path d="M30 70q2-8 8-13" stroke="#ffd08a" stroke-width="4" fill="none" stroke-linecap="round"/>`],
  ['Baked beans',`<path d="M16 48v92q0 10 34 10t34-10V48z" fill="#1f7f86"/><ellipse cx="50" cy="48" rx="34" ry="10" fill="#d9dfe0"/><ellipse cx="50" cy="48" rx="27" ry="7" fill="#aeb8ba"/><path d="M50 46q12-6 16 1" stroke="#7d888a" stroke-width="3" fill="none"/><path d="M16 74q34 12 68 0v46q-34 12-68 0z" fill="#ffd42e"/>${lab(50,104,'BEANS','#a81a12',23)}<path d="M23 60v10M23 128v12" stroke="#7cc5ca" stroke-width="4" stroke-linecap="round"/>`],
@@ -318,7 +318,7 @@ function showSettings(){
 }
 
 // ---------- barcode reader, loaded only when needed ----------
-const VERSION='v12';
+const VERSION='v14';
 let reader,busy=false,zx;
 const FORMATS=['EAN13','EAN8','UPCA','UPCE'];
 // Short UPC codes are squeezed. The databases use the full number.
@@ -343,42 +343,78 @@ async function decode(src,sx,sy,sw,sh,max,soft){
 // Flash: only some phones and browsers let a website use the light, so the button shows only when it can work.
 const camTrack=()=>$('#reader video')?.srcObject?.getVideoTracks()[0];
 const flashUI=on=>{const b=$('#flash');b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'Flash off':'Flash on'};
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+// Settings are sent together, because each call replaces the ones before it.
+async function tune(t,on){
+  const z=t.getCapabilities?.().zoom,zoom=IOS&&z?.max>=2?{zoom:2}:{},torch=on===undefined?{}:{torch:on};
+  if(!Object.keys({...zoom,...torch}).length)return;
+  try{await t.applyConstraints({...SIZE,advanced:[{...zoom,...torch}]})}
+  catch(e){if(on===undefined)return;await t.applyConstraints({advanced:[torch]})}
+}
+const hasLight=t=>!!t?.getCapabilities?.().torch;
 async function findFlash(r){
   // Some phones report the light a moment after the camera opens.
   for(const ms of [0,500,1500]){
-    await new Promise(ok=>setTimeout(ok,ms));if(reader!==r)return;
-    if(camTrack()?.getCapabilities?.().torch){$('#flash').hidden=false;return}
+    await pause(ms);if(reader!==r)return;
+    if(hasLight(camTrack())||r.light){$('#flash').hidden=false;return}
   }
   say("Hold the barcode about 10 inches away, then move slowly closer. This browser doesn't let websites use the flash. Too dark? Tap Photo and use your camera's flash.");
 }
+async function light(on){
+  const t=camTrack();if(!t)return false;
+  if(on&&!hasLight(t))return false;
+  try{await tune(t,on)}catch{return false}
+  await pause(150);return !on||t.getSettings?.().torch!==false;
+}
 $('#flash').onclick=async()=>{
-  const on=$('#flash').getAttribute('aria-pressed')!=='true';
-  try{await camTrack().applyConstraints({advanced:[{torch:on}]});flashUI(on)}
-  catch{$('#flash').hidden=true;say("The flash didn't turn on. Tap Photo and use your camera's flash.")}
+  const me=reader,b=$('#flash'),on=b.getAttribute('aria-pressed')!=='true';if(!me||me.wait)return;me.wait=true;
+  try{
+    let ok=await light(on);
+    // This camera can't use the light, so go back to the one that can.
+    if(!ok&&on&&me.cams?.length>1&&me.cam!==0){await useCamera(me,0);for(const ms of [100,500,1000]){await pause(ms);if(reader!==me)return;if(ok=await light(true))break}}
+    if(reader!==me)return;
+    if(ok)flashUI(on);else{b.hidden=true;say(`The flash didn't turn on. Tap Photo and use your camera's flash. Details: ${VERSION}, ${camTrack()?.label||'camera'}, light ${hasLight(camTrack())?'found':'not offered'}`)}
+  }catch{if(reader===me)say('The flash made the camera stop. Tap Scan to start again.')}finally{me.wait=false}
 };
-async function stop(){const r=reader;reader=null;$('#stop').hidden=$('#flash').hidden=true;flashUI(false);r?.stream?.getTracks().forEach(t=>t.stop());$('#reader').textContent=''}
+$('#lens').onclick=async()=>{
+  const me=reader;if(!me||me.wait||!(me.cams?.length>1))return;me.wait=true;
+  try{await useCamera(me,(me.cam+1)%me.cams.length);flashUI(false);if(reader===me)say(`Using ${camTrack()?.label||'another camera'}. Hold the barcode where it looks sharp.`)}catch{if(reader===me)say('That camera did not open. Tap Switch camera again.')}
+  me.wait=false;
+};
+async function stop(){const r=reader;reader=null;$('#stop').hidden=$('#flash').hidden=$('#lens').hidden=true;flashUI(false);r?.stream?.getTracks().forEach(t=>t.stop());$('#reader').textContent='';document.body.classList.remove('cam')}
 // iPhones with several back cameras: the combined one can switch lenses to focus up close. The plain one can't.
 const SIZE={width:{ideal:1920},height:{ideal:1080}};
-async function openCamera(me){
-  const get=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...SIZE,...v}});
-  let st=me.stream=await get({facingMode:'environment'});
-  if(/iPhone|iPad/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)){
-    const all=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'),now=st.getVideoTracks()[0].label,best=all.find(d=>/triple/i.test(d.label))||all.find(d=>/dual wide/i.test(d.label));
-    if(best&&best.label!==now&&reader===me){st.getTracks().forEach(t=>t.stop());st=me.stream=await get({deviceId:{exact:best.deviceId}}).catch(()=>get({facingMode:'environment'}))}
-    // Zoom in, so the phone can stay far enough away to focus.
-    const t=st.getVideoTracks()[0],z=t.getCapabilities?.().zoom;if(z?.max>=2)await t.applyConstraints({advanced:[{zoom:2}]}).catch(()=>{});
-  }
+const IOS=/iPhone|iPad/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
+const getCam=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...SIZE,...v}});
+const end=st=>st?.getTracks().forEach(t=>t.stop());
+// me.cams[0] is the phone's normal back camera.
+async function useCamera(me,i){
+  end(me.stream);let st;
+  try{st=await getCam(me.cams[i]?{deviceId:{exact:me.cams[i]}}:{facingMode:'environment'});me.cam=i}
+  catch{st=await getCam({facingMode:'environment'});me.cam=0}
+  if(reader!==me){end(st);return st}
+  me.stream=st;await tune(st.getVideoTracks()[0]).catch(()=>{});
+  const v=$('#reader video');if(v){v.srcObject=st;await v.play()}
   return st;
 }
+async function openCamera(me){
+  const st=me.stream=await getCam({facingMode:'environment'}),t=st.getVideoTracks()[0];me.cam=0;me.cams=[t.getSettings?.().deviceId||''];
+  if(!IOS)return st;
+  me.light=hasLight(t);
+  const all=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'),best=all.find(d=>/triple/i.test(d.label))||all.find(d=>/dual wide/i.test(d.label)),wide=all.find(d=>/ultra/i.test(d.label));
+  for(const d of [best,wide])if(d&&d.label!==t.label&&!me.cams.includes(d.deviceId))me.cams.push(d.deviceId);
+  if(best&&me.cams[1]===best.deviceId&&reader===me)return useCamera(me,1);
+  await tune(t).catch(()=>{});return st;
+}
 async function scan(){
-  if(busy)return;busy=true;inside(true);scrollTo(0,0);await stop();say('Starting camera…');const me=reader={};
+  if(busy)return;busy=true;inside(true);scrollTo(0,0);await stop();say('Starting camera…');document.body.classList.add('cam');const me=reader={};
   try{
     const ready=lib();ready.catch(()=>{});
     const stream=await openCamera(me);
     if(reader!==me){stream.getTracks().forEach(t=>t.stop());busy=false;return}
-    const v=document.createElement('video');v.muted=v.playsInline=v.autoplay=true;v.setAttribute('playsinline','');v.srcObject=stream;$('#reader').replaceChildren(v,document.createElement('i'));$('#stop').hidden=false;
+    const v=document.createElement('video');v.muted=v.playsInline=v.autoplay=true;v.setAttribute('playsinline','');v.srcObject=stream;$('#reader').replaceChildren(v,document.createElement('i'));$('#stop').hidden=false;$('#lens').hidden=!(me.cams.length>1);
     await v.play();await ready;if(reader!==me){busy=false;return}
-    say('Hold the barcode about 10 inches away, then move slowly closer.');findFlash(me);watchCode(v,me);
+    say('Hold the barcode about 10 inches away, then move closer.');findFlash(me);watchCode(v,me);
   }catch(e){if(reader===me||!reader){await stop();say((!window.isSecureContext||location.protocol==='file:'?'The camera only works on the online version. Type the barcode number, or use Barcode photo.':e.name==='NotAllowedError'?'SCF needs the camera. Allow it in your browser settings, or type the barcode number.':"The camera didn't start. Try again, or type the barcode number.")+` Details: ${VERSION}, ${e.name||'error'} ${String(e.message||'reader did not load').slice(0,90)}`)}}
   busy=false;
 }
@@ -391,7 +427,7 @@ async function watchCode(v,me){
     if(reader!==me)return;
     if(t&&t===last){navigator.vibrate?.(60);await stop();return open_(t,base(kind))}
     if(t)last=t;
-    if(!tip&&Date.now()-t0>9000){tip=true;const k=v.srcObject?.getVideoTracks()[0],q=k?.getSettings?.()||{};say(`Still looking. Move the phone back until the lines look sharp. Or tap Photo, then Take Photo. Details: ${VERSION}, ${k?.label||'camera'}, ${w}x${h}, zoom ${q.zoom||'none'}, ${n} tries${err?', '+err:''}`)}
+    if(!tip&&Date.now()-t0>9000){tip=true;const k=v.srcObject?.getVideoTracks()[0],q=k?.getSettings?.()||{};say(`Still looking. Move back until the lines look sharp${me.cams?.length>1?', or tap Switch camera':''}. Or tap Photo, then Take Photo. Details: ${VERSION}, ${k?.label||'camera'}, ${w}x${h}, zoom ${q.zoom||'none'}, ${n} tries${err?', '+err:''}`)}
     await new Promise(ok=>setTimeout(ok,t?30:90));
   }
 }
