@@ -318,9 +318,19 @@ function showSettings(){
 }
 
 // ---------- barcode reader, loaded only when needed ----------
-let reader,busy=false;
-const lib=()=>window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='html5-qrcode.min.js';s.onload=ok;s.onerror=()=>no(Error());document.head.append(s)});
-async function make(){await lib();const F=Html5QrcodeSupportedFormats;return new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E],verbose:false})}
+let reader,busy=false,zx;
+const FORMATS=['EAN13','EAN8','UPCA','UPCE'];
+// Short UPC codes are squeezed. The databases use the full number.
+const longCode=(t,f)=>{if(!/UPC-?E/i.test(f)||t.length!==8)return t;const d=t.slice(1,7),e=+d[5];return t[0]+(e<3?d.slice(0,2)+e+'0000'+d.slice(2,5):e===3?d.slice(0,3)+'00000'+d.slice(3,5):e===4?d.slice(0,4)+'00000'+d[4]:d.slice(0,5)+'0000'+e)+t[7]};
+const lib=()=>zx||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='barcode/zxing.js';s.onload=ok;s.onerror=()=>no(Error());document.head.append(s)}).then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>new URL('barcode/'+f,document.baseURI).href},fireImmediately:true})).catch(e=>{zx=null;throw e});
+// Reads one picture or video frame. sx, sy, sw, sh is the part to look at; max is the widest size to use.
+const cv=document.createElement('canvas');
+async function decode(src,sx,sy,sw,sh,max){
+  const z=Math.min(1,max/Math.max(sw,sh));cv.width=Math.round(sw*z);cv.height=Math.round(sh*z);
+  const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
+  const r=(await ZXingWASM.readBarcodes(x.getImageData(0,0,cv.width,cv.height),{formats:FORMATS,tryHarder:true,maxNumberOfSymbols:1})).find(b=>b.isValid!==false&&b.text);
+  return r?longCode(r.text,r.format):null;
+}
 // Flash: only some phones and browsers let a website use the light, so the button shows only when it can work.
 const camTrack=()=>$('#reader video')?.srcObject?.getVideoTracks()[0];
 const flashUI=on=>{const b=$('#flash');b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'Flash off':'Flash on'};
@@ -337,20 +347,41 @@ $('#flash').onclick=async()=>{
   try{await camTrack().applyConstraints({advanced:[{torch:on}]});flashUI(on)}
   catch{$('#flash').hidden=true;say("The flash didn't turn on. Tap Photo and use your camera's flash.")}
 };
-async function stop(){const r=reader;reader=null;$('#stop').hidden=$('#flash').hidden=true;flashUI(false);if(r){try{await r.stop()}catch{}try{r.clear()}catch{}}}
+async function stop(){const r=reader;reader=null;$('#stop').hidden=$('#flash').hidden=true;flashUI(false);r?.stream?.getTracks().forEach(t=>t.stop());$('#reader').textContent=''}
 async function scan(){
-  if(busy)return;busy=true;inside(true);scrollTo(0,0);await stop();say('Starting camera…');
+  if(busy)return;busy=true;inside(true);scrollTo(0,0);await stop();say('Starting camera…');const me=reader={};
   try{
-    reader=await make();let done=false;
-    await reader.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.5,180))})},async t=>{if(done)return;done=true;await stop();open_(t,base(kind))},()=>{});
-    $('#stop').hidden=false;say('Point the camera at the barcode.');findFlash(reader);
-  }catch{await stop();say(window.isSecureContext&&location.protocol!=='file:'?"The camera didn't start. Allow camera access, or type the barcode number.":'The camera only works on the online version. Type the barcode number, or use Barcode photo.')}
+    const ready=lib();ready.catch(()=>{});
+    const stream=me.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    if(reader!==me){stream.getTracks().forEach(t=>t.stop());busy=false;return}
+    const v=document.createElement('video');v.muted=v.playsInline=v.autoplay=true;v.setAttribute('playsinline','');v.srcObject=stream;$('#reader').replaceChildren(v,document.createElement('i'));$('#stop').hidden=false;
+    await v.play();await ready;if(reader!==me){busy=false;return}
+    say('Point the camera at the barcode.');findFlash(me);watchCode(v,me);
+  }catch(e){if(reader===me||!reader){await stop();say(!window.isSecureContext||location.protocol==='file:'?'The camera only works on the online version. Type the barcode number, or use Barcode photo.':e.name==='NotAllowedError'?'SCF needs the camera. Allow it in your browser settings, or type the barcode number.':"The camera didn't start. Try again, or type the barcode number.")}}
   busy=false;
+}
+// Looks at the part of the video you can see until the same code is read twice.
+async function watchCode(v,me){
+  let last='',n=0;const t0=Date.now();let tip=false;
+  while(reader===me){
+    let t=null;const w=v.videoWidth,h=v.videoHeight;
+    if(w&&v.readyState>1){const k=Math.min(w/4,h/3),sw=k*4,sh=k*3;try{t=await decode(v,(w-sw)/2,(h-sh)/2,sw,sh,n++%2?800:1280)}catch{}}
+    if(reader!==me)return;
+    if(t&&t===last){navigator.vibrate?.(60);await stop();return open_(t,base(kind))}
+    if(t)last=t;
+    if(!tip&&Date.now()-t0>9000){tip=true;say('Still looking. Hold the barcode about 6 inches away and keep it flat, or tap Photo.')}
+    await new Promise(ok=>setTimeout(ok,t?30:90));
+  }
 }
 $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||busy)return;busy=true;await stop();say('Reading barcode…');
-  try{const r=await make();let t;try{t=await r.scanFile(f,false)}finally{try{r.clear()}catch{}}open_(t,base(kind))}
-  catch{say("Couldn't read that barcode. Try a closer, sharper photo, or type the number. Is it an ingredient list? Tap Check a label.");inside(true);$('#view').innerHTML=TOOLS(['label'])}
+  try{
+    await lib();const im=await createImageBitmap(f),w=im.width,h=im.height;let t=null;
+    for(const m of [1600,900,2600])if(t=await decode(im,0,0,w,h,m))break;
+    // A small barcode in a big photo: look closer, piece by piece.
+    for(let i=0;i<9&&!t;i++)t=await decode(im,w*(i%3)/4,h*Math.floor(i/3)/4,w/2,h/2,1600);
+    if(!t)throw Error();open_(t,base(kind));
+  }catch{say("Couldn't read that barcode. Try a closer, sharper photo, or type the number. Is it an ingredient list? Tap Check a label.");inside(true);$('#view').innerHTML=TOOLS(['label'])}
   busy=false;
 };
 $('#form').onsubmit=e=>{e.preventDefault();stop();search($('#q').value)};
