@@ -22,10 +22,17 @@ async function healthier(p){
   const seen=new Set([title(p).toLowerCase()]);
   // Only suggest products we know well: most ingredients rated and a clearly higher score.
   return pool.filter(x=>x.code!==p.code&&ingredients(x)&&ok(x)&&!x.source?.old&&!avoided(x).length).map(x=>({x,r:analyze(x),s:score(x)}))
-    .filter(y=>y.s&&y.r.total>=3&&y.r.cover>=.85&&(supp?y.r.v>=mine.v+5:y.s.v>=75&&y.s.v>=s.v+10)).sort((a,b)=>b.r.v-a.r.v)
+    .filter(y=>y.s&&y.r.total>=3&&y.r.cover>=.85&&(supp?y.r.v>=mine.v+5:y.s.v>=75&&y.s.v>=s.v+10)).sort((a,b)=>(prefs.ff&&p.kind==='beauty'?noScent(b.x)-noScent(a.x):0)||b.r.v-a.r.v)
     .filter(({x})=>{const t=title(x).toLowerCase();return !seen.has(t)&&seen.add(t)}).slice(0,6);
 }
-const scored=a=>`<div class="shelves">${a.map(({x,s})=>item(x,s)).join('')}</div>`;
+// Every suggestion says why it is here.
+const noScent=x=>!!analyze(x)&&!analyze(x).rows.some(r=>r.entry?.cls==='Fragrance ingredient');
+function reason(p,x,s){
+  const mine=score(p),have=new Set(analyze(x).rows.map(r=>r.entry?.id)),not=(mine?.cuts||[]).filter(c=>c.pts>=1.5&&!have.has(c.id)).slice(0,2).map(c=>c.name);
+  return [isSupp(p)?'Fewer flagged ingredients':`${s.v-mine.v} points higher`,not.length?'no '+Logic.list(not):'',p.kind==='beauty'&&prefs.ff&&noScent(x)?'fragrance-free':''].filter(Boolean).join(', ');
+}
+const foodReason=(p,x)=>[x.nutriscore_grade<p.nutriscore_grade?`Grade ${x.nutriscore_grade.toUpperCase()} instead of ${p.nutriscore_grade.toUpperCase()}`:'',x.nova_group&&p.nova_group&&x.nova_group<p.nova_group?'less processed':''].filter(Boolean).join(', ')||'Better overall nutrition rank';
+const scored=(p,a)=>`<div class="shelves">${a.map(({x,s})=>item(x,s,reason(p,x,s))).join('')}</div>`;
 async function showBetter(p,s,n){
   const box=$('#better');if(!box)return;const food=p.kind==='food'&&!isSupp(p),graded=food&&rank(p)!==null;
   if(graded?rank(p)<=1:!s||s.v>=75)return;
@@ -33,8 +40,8 @@ async function showBetter(p,s,n){
   const tip=(bad.length&&s.v<75?`<div class="receipt slim"><h3>What to look for</h3><p>Pick one without these, or with them lower on the list:</p>${bad.map(c=>row(c.name,Engine.get(c.id).cls,Engine.pick(Engine.get(c.id),ctxOf(p)),`data-ing="${c.id}"`)).join('')}</div>`:'')+(swaps.length?`<h2 class="aisle">Easy swaps</h2><p class="lead">Tap one to search for it. Check its score too.</p><div class="row tools">${swaps.map(w=>`<button class="btn" data-swap="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'');
   const put=h=>{if(n===run&&$('#better'))$('#better').innerHTML=`<h2 class="aisle">Better options</h2>${h}${tip}`};put('<p class="lead">Looking for healthier ones…</p>');
   try{
-    if(graded){const a=await better(p);put(a.length?'<p class="lead">Same type of product, with a better nutrition grade or less processing.</p>'+shelf(a):'<p class="lead">None found in this category.</p>')}
-    else{const a=await healthier(p);put(a.length?`<p class="lead">${isSupp(p)?'Same kind of supplement, with fewer flagged ingredients. Ask a pharmacist before you switch.':'Same type of product, with a higher score.'}</p>`+scored(a):`<p class="lead">${food?'There is no nutrition grade to compare this one with.':'We found no clearly better one in the free databases.'}</p>`)}
+    if(graded){const a=await better(p);put(a.length?'<p class="lead">Same type of product, with a better nutrition grade or less processing.</p>'+`<div class="shelves">${a.map(x=>item(x,null,foodReason(p,x))).join('')}</div>`:'<p class="lead">None found in this category.</p>')}
+    else{const a=await healthier(p);put(a.length?`<p class="lead">${isSupp(p)?'Same kind of supplement, with fewer flagged ingredients. Ask a pharmacist before you switch.':'Same type of product, with a higher score.'}</p>`+scored(p,a):`<p class="lead">${food?'There is no nutrition grade to compare this one with.':'We found no clearly better one in the free databases.'}</p>`)}
   }catch{put('<p class="lead">These could not load. Try again in a minute.</p>')}
 }
 $('#view').addEventListener('click',e=>{const t=e.target.closest('[data-swap]');if(!t)return;kind='food';store('kind',kind);kinds();$('#q').value=t.dataset.swap;search(t.dataset.swap);scrollTo(0,0)});

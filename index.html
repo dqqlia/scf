@@ -6,13 +6,13 @@
 <title>SCF</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="SCF">
-<meta name="theme-color" content="#0d4a3d">
+<meta name="theme-color" content="#0f4336">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,900&family=Barlow:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--wall:#0d4a3d;--grout:#0a3f34;--board:#f3ecd8;--edge:#cfc4a4;--tag:#ffd42e;--ink:#1c1a17;--paper:#fffdf6;--soft:#5d574c;--red:#d9281e;--great:#17713f;--good:#54700d;--fair:#a65600;--poor:#b8431a;--low:#c4161c;color-scheme:light;
+:root{--wall:#0f4336;--grout:#0c3a2f;--sage:#d3dfcd;--board:#f3ecda;--edge:#cfc4a4;--tag:#f5cf57;--ink:#26231f;--paper:#fffcf3;--soft:#5c564b;--red:#c8372b;--great:#17713f;--good:#54700d;--fair:#a65600;--poor:#b8431a;--low:#c4161c;color-scheme:light;
 /* Style system. Spacing: 4 8 12 16 24 32. */
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
 /* Text: sign lettering for titles, Barlow for reading, DM Mono for receipts. */
@@ -38,8 +38,8 @@ form{display:flex;gap:8px}
 #form input{border:0;background:none;outline:0}
 input[type=search],input[type=text],select{flex:1;width:100%;min-height:48px;padding:8px 14px;border:2px solid var(--ink);border-radius:var(--r);background:#fff;color:var(--ink)}
 .btn{min-height:48px;padding:var(--s2) var(--s4);border:0;border-radius:var(--r);background:var(--tag);color:var(--ink);font-weight:700;line-height:1.2}
-.btn:hover{background:#ffe172}
-.dark{background:var(--red);color:#fff}.dark:hover{background:#b81d14}
+.btn:hover{background:#f9de86}
+.dark{background:var(--red);color:#fff}.dark:hover{background:#a92c21}
 /* One row of tabs that slides sideways when it does not fit. */
 .seg{position:relative;display:flex;gap:16px;margin:0 -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .seg::-webkit-scrollbar{display:none}
@@ -157,6 +157,38 @@ nav [aria-current]{color:var(--tag)}
 @keyframes wait{to{opacity:.45}}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+/* Paper: a faint weave, a soft shadow under each receipt. Long text uses the reading font. */
+.receipt{background-color:var(--paper);background-image:repeating-linear-gradient(0deg,#26231f05 0 1px,transparent 1px 4px)}
+.receipt p,.receipt li,.receipt small{font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.5}.receipt .meta,.receipt small,.receipt .key li,.receipt .meter p{font-size:15px}.receipt .shop{font:900 italic 26px/1 var(--sign)}.receipt .num{font:15px "DM Mono",monospace}
+.receipt h4{font:800 var(--t3)/1.15 var(--sign);margin:0 0 var(--s1)}
+/* The counter: a sage surface for tools, so the page is not one flat green. */
+.counter{margin:var(--s6) 0 0;padding:var(--s5) 0;background:var(--sage);border-top:7px solid var(--board);box-shadow:inset 0 5px 6px -4px #0003}
+.counter .aisle{margin-top:0;color:var(--wall)}
+.tools .btn{display:flex;align-items:center;gap:var(--s3);text-align:left;background:var(--paper);min-height:68px;padding:var(--s2) var(--s3);box-shadow:0 2px 0 #26231f26}.tools .btn:hover{background:#fff}
+.tools .btn svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--wall);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools b{display:block;font:800 19px/1.05 var(--sign)}.tools small{display:block;font-size:var(--tiny);font-weight:500;color:var(--soft);line-height:1.25;margin-top:2px}
+.tools [data-swap]{justify-content:center;min-height:48px;background:var(--tag)}
+.acts .btn:last-child:nth-child(odd){grid-column:1/-1}
+.item .lip{display:flex;flex-direction:column}.item .tag{height:auto;flex:1}
+.why{display:block;overflow-wrap:anywhere;padding:var(--s2) var(--s1) 0;font-size:var(--tiny);line-height:1.3;color:var(--ink)}
+.badge{display:inline-block;margin:0 var(--s2) var(--s1) 0;padding:3px 10px;border:2px solid var(--wall);border-radius:var(--r);color:var(--wall);font-weight:700;font-size:15px}
+.change,.find{padding:var(--s3) var(--s4)!important;border-left:5px solid var(--fair);background:#f6ead0}.change h3{border:0;margin:0;padding:0}
+.find{margin:var(--s3) 0}.find.good{border-color:var(--great);background:#e3ecdc}.find.note{border-color:#7d7663;background:#f0eadb}.find p{margin:var(--s1) 0}
+.receipt .diff{list-style:none;padding:0;font-weight:500}.diff li::before{display:inline-block;width:1.2em;font-weight:700}.diff .plus::before{content:"+"}.diff .minus::before{content:"−"}
+.src{padding-top:var(--s1)}.src a{font-size:15px}
+.use{padding:var(--s2) 0 var(--s3);border-bottom:var(--cut)}.use .ir{border:0}.sel{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}.sel label:first-child{grid-column:1/-1}.sel span{display:block;font:500 15px/1.4 Barlow,sans-serif;color:var(--soft)}
+.tick{display:flex;gap:var(--s3);align-items:center;min-height:48px;font:500 16px/1.4 Barlow,sans-serif}.tick input{flex:none;width:24px;height:24px;accent-color:var(--wall)}
+.bare .tag{color:var(--ink)}.row.lead{margin:var(--s3) var(--s4)}.receipt .total{font:900 28px/1 var(--sign)}
+.bare{max-width:440px;margin:var(--s4) auto 0}.bare svg{display:block;width:170px;margin:auto}.bare .t b{display:block;font:800 22px/1.2 var(--sign)}
+#toast{position:fixed;z-index:4;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:calc(100% - 32px);padding:var(--s3) var(--s5);border-radius:var(--r);background:var(--ink);color:var(--cream);font-weight:600;box-shadow:0 0 0 2px var(--cream);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s}#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.seg{scroll-behavior:smooth;scroll-snap-type:x proximity;scroll-padding:0 32px 0 16px}.seg .btn{scroll-snap-align:start}
+.btn:disabled{opacity:.6}
+@media(prefers-reduced-motion:reduce){.seg{scroll-behavior:auto}}
+@media(max-width:345px){nav{padding-left:2px;padding-right:2px}.tools .btn svg{display:none}}
+@media(min-width:760px){.tools{grid-template-columns:repeat(3,1fr);max-width:none}.counter{border-radius:0 0 var(--r2) var(--r2)}.goods svg{height:190px}}
+/* Big screens: the receipt on one side, better options on the other. */
+@media(min-width:1000px){.in,main,footer{max-width:1080px}#view:has(>#better:not(:empty)){display:grid;grid-template-columns:460px minmax(0,1fr);gap:var(--s6);align-items:start}#view:has(>#better:not(:empty))>.receipt{width:100%;margin-left:0}#better .shelves{grid-template-columns:repeat(3,1fr)}#better .aisle{margin-top:var(--s4)}#better .tools{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff;padding:0}header,nav,footer,#toast,.acts,.back,#status{display:none!important}.receipt{clip-path:none;margin:0 auto;max-width:640px;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -173,6 +205,8 @@ nav [aria-current]{color:var(--tag)}
 <script src="app.js"></script>
 <script src="lists.js"></script>
 <script src="swaps.js"></script>
+<script src="logic.js"></script>
+<script src="extras.js"></script>
 <script src="screens.js"></script>
 </body>
 </html>

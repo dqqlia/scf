@@ -81,7 +81,9 @@ let $guide='';
 // ---------- label check ----------
 let labels=load('labels',[]);
 const KINDS=[['food','Food or drink'],['supps','Supplement'],['skin','Skincare'],['makeup','Makeup'],['beauty','Hair, body or hygiene'],['house','Household']];
+let fromPhoto=false;
 function showLabel(pre={}){
+  fromPhoto=!!pre.photo;
   run++;inside(true);say('');
   $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Check a label</h2><p>Take a clear photo of the ingredient list, or paste it in.</p><button class="btn wide" id="lp">Ingredient photo</button>
   <h3>Name</h3><input type="text" id="ln" placeholder="For example, my face cream" aria-label="Product name" value="${esc(pre.name||'')}">
@@ -90,7 +92,7 @@ function showLabel(pre={}){
   $('#lp').onclick=()=>$('#labelFile').click();
   $('#lc').onclick=()=>{
     const text=$('#lt').value.trim(),k=$('#lk').value;if(!Engine.parse(text).length)return say('Add the ingredient list first.');
-    const p={code:'label-'+Date.now(),kind:base(k),supp:k==='supps',tab:k,product_name:$('#ln').value.trim()||'My label',brands:'',ingredients_text:text,categories_tags:[],mine:true};
+    const p={code:'label-'+Date.now(),kind:base(k),supp:k==='supps',tab:k,product_name:$('#ln').value.trim()||'My label',brands:'',ingredients_text:text,categories_tags:[],mine:true,ocr:fromPhoto};
     labels=[p,...labels].slice(0,30);store('labels',labels);open_(p.code,p.kind);scrollTo(0,0);
   };
 }
@@ -107,7 +109,7 @@ async function readLabel(f){
 $('#labelFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||busy)return;busy=true;
   const pre={name:$('#ln')?.value,kind:$('#lk')?.value};say('Getting the label reader ready. The first time can take a minute…');
-  try{const d=await readLabel(f),t=d.text.replace(/\s*\n\s*/g,' ').trim();showLabel({...pre,text:t});say(t.length<8?"Couldn't find any words. Try a closer, brighter photo.":d.confidence<65?'This photo was hard to read. Please fix the text below.':'Done. Check the text below, then tap Check ingredients.')}
+  try{const d=await readLabel(f),t=d.text.replace(/\s*\n\s*/g,' ').trim();showLabel({...pre,text:t,photo:true});say(t.length<8?"Couldn't find any words. Try a closer, brighter photo.":d.confidence<65?'This photo was hard to read. Please fix the text below.':'Done. Check the text below, then tap Check ingredients.')}
   catch{say("Couldn't read that photo. Try again, or paste the ingredients.")}
   busy=false;
 };
@@ -148,8 +150,8 @@ function showHow(){
 $('#view').addEventListener('click',e=>{
   const t=e.target.closest('[data-ing],[data-unknown],[data-uncmp],[data-tool]');if(!t)return;const d=t.dataset;
   if(d.uncmp){cmp=cmp.filter(x=>x.code!==d.uncmp);store('cmp',cmp);return showCompare()}
-  if(d.tool)({guide:()=>showGuide(),label:()=>showLabel(),compare:showCompare,how:showHow})[d.tool]();else if(d.ing)showIng(d.ing);else showUnknown(d.unknown);
+  if(d.tool)({guide:()=>showGuide(),label:()=>showLabel(),compare:showCompare,how:showHow,routine:showRoutine,data:showSettings})[d.tool]();else if(d.ing)showIng(d.ing);else showUnknown(d.unknown);
   scrollTo(0,0);
 });
 
-kinds();home();
+kinds();home();start();

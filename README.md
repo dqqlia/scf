@@ -37,3 +37,14 @@ Only add references you have opened and checked. The ratings were written with A
 All design values live in `:root` in `index.html`: spacing `--s1` to `--s6` (4 to 32px), type `--t1` to `--t3`, `--body`, `--small`, `--tiny`, corners `--r` and `--r2`, and lines `--cut` and `--dot`. Buttons: `.btn` is the main action, `.quiet` the second choice, `.back` goes back, `.dark` is search and stop, `.wide` fills the row.
 
 Score colors come from one function, `color` in `engine.js`: 90+ `great`, 75+ `good`, 50+ `fair`, 25+ `poor`, below that `low`. Motion is off for people who ask their device for less of it.
+
+## Newer parts
+- `logic.js`: formula changes, routine checks and data labels. No page code, so it can be tested alone.
+- `extras.js`: routine, report card, saved-product checks, data labels, backup and delete.
+- `tests/`: run `node --test tests/scoring.test.js`. GitHub runs it on every change, and runs `tests/health.js` weekly for links, databases and coverage.
+- `CHANGELOG.md`: history of scoring changes. Suggestions and corrections come in as GitHub issues.
+
+Rule for combinations: only add one with a source you have read, and say how strong the evidence is.
+
+## Not built, because it needs a paid or private server
+Accounts and sync, an admin login, push notifications, live prices, and product recognition from a package photo.

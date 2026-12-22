@@ -8,7 +8,7 @@ const HOST={food:'https://world.openfoodfacts.org',beauty:'https://world.openbea
 // Six shelves, three databases.
 const base=k=>k==='house'?'house':['skin','beauty','makeup'].includes(k)?'beauty':'food';
 const isSupp=p=>!!p.supp||(p.categories_tags||[]).includes('en:dietary-supplements');
-const FIELDS='code,product_name,product_name_en,brands,image_front_small_url,quantity,nutriscore_grade,nova_group,additives_tags,nutrient_levels,nutriments,ingredients_text,ingredients_text_en,allergens_tags,categories_tags,labels_tags';
+const FIELDS='code,product_name,product_name_en,brands,image_front_small_url,quantity,nutriscore_grade,nova_group,additives_tags,nutrient_levels,nutriments,ingredients_text,ingredients_text_en,allergens_tags,categories_tags,labels_tags,last_modified_t,data_sources_tags';
 const ready=fetch('data/ingredients.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
 
 // The newer search uses other field names; turn its results into the usual shape.
@@ -19,7 +19,7 @@ const additives=p=>{const a=p.additives_tags||[];return a.filter(x=>!a.some(y=>y
 // ---------- scoring (our own, explained on every product) ----------
 // Is it eaten, washed off, or left on the skin? The same ingredient can matter more or less.
 const RINSE=/shampoo|conditioner|apr[eè]s-shampo|cleanser|cleansing|wash\b|soap|savon|scrub|exfoliant|shower|gel-douche|bath|tooth|dentifrice|mouthwash|shaving-(cream|foam|gel)|hair-dye|hair-colou?r/i;
-const ctxOf=p=>p.kind==='food'?'eat':p.kind==='house'?'rinse':/leave.?(in|on)|dry shampoo/i.test(title(p))?'leave':RINSE.test(title(p)+' '+(p.categories_tags||[]).join(' '))?'rinse':'leave';
+const ctxOf=p=>p.useCtx||(p.kind==='food'?'eat':p.kind==='house'?'rinse':/leave.?(in|on)|dry shampoo/i.test(title(p))?'leave':RINSE.test(title(p)+' '+(p.categories_tags||[]).join(' '))?'rinse':'leave');
 const done=new WeakMap();
 // Every ingredient, looked up and rated. Null until the ingredient guide has loaded.
 function analyze(p){
@@ -188,7 +188,7 @@ async function better(p){
 const say=t=>$('#status').textContent=t;
 const slim=p=>({code:p.code,kind:p.kind,product_name:title(p),brands:brand(p),image_front_small_url:p.image_front_small_url,nutriscore_grade:p.nutriscore_grade,supp:isSupp(p),sc:p.kind!=='food'||isSupp(p)?score(p)?.v??p.sc:undefined});
 // Lists show only the nutrition grade: search results lack the additives the full score needs.
-const item=(p,s)=>{if(!s&&(p.kind!=='food'||isSupp(p)))s=score(p)||(p.sc!=null?{v:p.sc}:null);const g=/^[a-e]$/.test(p.nutriscore_grade||'')?p.nutriscore_grade:'';return `<button class="item" data-code="${esc(p.code)}" data-k="${esc(p.kind)}">${img(p.image_front_small_url,title(p))}<span class="lip"><span class="tag"><span class="t"><b>${esc(title(p))}</b><span class="meta">${esc(brand(p)||(p.kind==='food'&&!g&&!isSupp(p)?'No grade':''))}</span></span>${s?.v!=null?total(s.v):g?`<span class="g ${{a:'great',b:'good',c:'fair',d:'poor',e:'low'}[g]}" aria-label="Nutrition grade ${g.toUpperCase()}">${g.toUpperCase()}</span>`:''}</span></span></button>`};
+const item=(p,s,why)=>{if(!s&&(p.kind!=='food'||isSupp(p)))s=score(p)||(p.sc!=null?{v:p.sc}:null);const g=/^[a-e]$/.test(p.nutriscore_grade||'')?p.nutriscore_grade:'';return `<button class="item" data-code="${esc(p.code)}" data-k="${esc(p.kind)}">${img(p.image_front_small_url,title(p))}<span class="lip"><span class="tag"><span class="t"><b>${esc(title(p))}</b><span class="meta">${esc(brand(p)||(p.kind==='food'&&!g&&!isSupp(p)?'No grade':''))}</span></span>${s?.v!=null?total(s.v):g?`<span class="g ${{a:'great',b:'good',c:'fair',d:'poor',e:'low'}[g]}" aria-label="Nutrition grade ${g.toUpperCase()}">${g.toUpperCase()}</span>`:''}</span>${p.changed?'<span class="why"><b>Ingredients changed</b></span>':''}${why?`<span class="why">${esc(why)}</span>`:''}</span></button>`};
 // Empty shelf spots while a search is running.
 const EMPTY=`<div class="shelves" aria-hidden="true">${'<span class="ghost"><i></i><span class="lip"><span class="tag"></span></span></span>'.repeat(4)}</div>`;
 const shelf=a=>`<div class="shelves">${a.map(p=>item(p)).join('')}</div>`;
@@ -238,8 +238,10 @@ function bars(code){
   let b='101';for(let i=1;i<7;i++)b+=P[i-1]==='L'?L[c[i]]:[...inv(L[c[i]])].reverse().join('');b+='01010';for(let i=7;i<13;i++)b+=inv(L[c[i]]);b+='101';
   return `<svg class="code" viewBox="0 0 95 30" preserveAspectRatio="none" aria-hidden="true">${[...b].map((x,i)=>x==='1'?`<rect x="${i}" width="1.03" height="30"/>`:'').join('')}</svg>`;
 }
-const TOOL={guide:'Ingredient guide',label:'Check a label',compare:'Compare',how:'How scoring works'};
-const TOOLS=a=>`<div class="row tools">${a.map(k=>`<button class="btn" data-tool="${k}">${TOOL[k]}${k==='compare'&&cmp.length?` (${cmp.length})`:''}</button>`).join('')}</div>`;
+const TOOL={guide:'Ingredient guide',label:'Check a label',routine:'My routine',compare:'Compare',how:'How scoring works',data:'My data'};
+const TIP={guide:'Look up any ingredient',label:'Photo or paste a list',routine:'Do they work together?',compare:'Up to 3 side by side',how:'What the numbers mean',data:'Back up or delete'};
+const ICON={guide:'M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM9 9h6M9 13h6',label:'M8 3h8v4l2 3v11H6V10l2-3zM9 13h6M9 17h6',routine:'M5 6l1.5 1.5L9 5M5 12l1.5 1.5L9 11M5 18l1.5 1.5L9 17M12 6h7M12 12h7M12 18h7',compare:'M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z',how:'M4 16a8 8 0 0116 0M12 16l4-5M4 20h16',data:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'};
+const TOOLS=a=>`<div class="row tools">${a.map(k=>`<button class="btn" data-tool="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg><span><b>${TOOL[k]}${k==='compare'&&cmp.length?` (${cmp.length})`:k==='routine'&&routine.length?` (${routine.length})`:''}</b><small>${TIP[k]}</small></span></button>`).join('')}</div>`;
 const inside=v=>{document.body.classList.toggle('inside',v);here('')};
 function kinds(){document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
   // Keep the chosen tab in view, without moving the page.
@@ -247,7 +249,7 @@ function kinds(){document.querySelectorAll('[data-kind]').forEach(b=>b.setAttrib
 }
 // Lights up the page you are on in the bottom bar.
 const here=id=>document.querySelectorAll('nav button').forEach(b=>b.id===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-function home(){run++;inside(false);here('homeNav');say('');$('#view').innerHTML=tryShelf()+'<h2 class="aisle">Look closer</h2>'+TOOLS(Object.keys(TOOL))+(recent.length?`<h2 class="aisle">Checked before</h2>${shelf(recent.slice(0,8))}`:'')}
+function home(){run++;inside(false);here('homeNav');say('');$('#view').innerHTML=alertBar()+tryShelf()+'<section class="counter"><h2 class="aisle">Look closer</h2>'+TOOLS(Object.keys(TOOL))+'</section>'+(recent.length?`<h2 class="aisle">Checked before</h2>${shelf(recent.slice(0,8))}`:'')}
 async function search(q){
   q=q.trim();if(!q)return home();
   if(/^\d[\d\s-]{6,}$/.test(q))return open_(q.replace(/\D/g,''),base(kind));
@@ -272,8 +274,9 @@ function product(p,n){
   const level={low:'low',moderate:'medium',high:'high'},cls={low:'great',moderate:'fair',high:'low'};
   const facts=[['fat','Fat'],['saturated-fat','Saturated fat'],['sugars','Sugars'],['salt','Salt'],['fiber','Fiber'],['proteins','Protein']].filter(([k])=>nu[k+'_100g']!==undefined&&nu[k+'_100g']!=='');
   const frag=ALLERGENS.filter(a=>word(ing,a));
-  const acts=`<div class="acts"><button class="btn" id="save"></button><button class="btn quiet" id="cmpb"></button></div>${p.mine?'<p class="meta">From a label you added. Saved only on this device.</p>':''}${p.source?`<p class="meta">Ingredients from: <a href="${esc(p.source.u)}" target="_blank" rel="noopener">${esc(p.source.n)}</a>${p.source.d?', '+esc(p.source.d):''}.${p.source.old?' <b>This version is no longer sold.</b>':''} Compare it with your package, because formulas change.</p>`:''}`;
+  const acts=`<div class="acts"><button class="btn" id="save"></button><button class="btn quiet" id="cmpb"></button>${p.kind==='beauty'?'<button class="btn quiet" id="rout"></button>':''}<button class="btn quiet" id="rep">Report card</button></div>${p.mine?'<p class="meta">From a label you added. Saved only on this device.</p>':''}${p.source?`<p class="meta">Ingredients from: <a href="${esc(p.source.u)}" target="_blank" rel="noopener">${esc(p.source.n)}</a>${p.source.d?', '+esc(p.source.d):''}.${p.source.old?' <b>This version is no longer sold.</b>':''} Compare it with your package, because formulas change.</p>`:''}`;
   $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><div class="head">${img(p.image_front_small_url,title(p))}<div><h2>${esc(title(p))}</h2><p class="meta">${esc([brand(p),p.quantity].filter(Boolean).join(', '))}</p></div></div>
+  ${changeCard(p)}
   ${bad.length?`<p class="note warn"><b>On your avoid list:</b> ${esc(bad.join(', '))}</p>`:''}
   ${s?`<div class="score ${s.cls}"><strong>${s.v}</strong><span${s.word.length>9?' class="long"':''}>${s.word}</span></div>${meter(s.v)}${acts}<h3>Why this score</h3><dl class="facts">${s.food?s.parts.map(x=>`<div><dt>${esc(x[0])}</dt><span class="dots"></span><dd>${x[1]} of ${x[2]}</dd></div>`).join(''):'<div><dt>Starts at</dt><span class="dots"></span><dd>100</dd></div>'}</dl>${s.food&&s.cuts.length?'<p class="meta">Ingredients that lowered the ingredient points:</p>':''}<dl class="facts">${s.cuts.slice(0,8).map(c=>`<div><dt><button class="lk" data-ing="${c.id}">${esc(c.name)}</button></dt><span class="dots"></span><dd>${s.food?esc(c.why):'-'+c.pts.toFixed(1)}</dd></div>`).join('')}${!s.food&&s.cuts.length>8?`<div><dt>${s.cuts.length-8} smaller ones</dt><span class="dots"></span><dd>-${s.cuts.slice(8).reduce((a,c)=>a+c.pts,0).toFixed(1)}</dd></div>`:''}</dl>${s.cuts.length?'':'<p class="meta">No rated ingredient took points off.</p>'}<p class="total"><span>Score</span><span>${s.v} of 100</span></p><p class="meta">${esc(s.notes.join(' '))} ${food?'This rates general nutrition and ingredients, not cancer risk.':`Rated as a product that is ${p.kind==='house'?'used for cleaning and rinsed away':CTX[ctxOf(p)]}.`} <button class="lk" data-tool="how">How scoring works</button></p>`:`<p class="note">${ing?'Too few of these ingredients are rated to give a fair score.':'No score yet, because the ingredient list is missing.'}</p>${acts}`}
   ${ing?'':'<div id="online"></div><button class="btn wide" id="addLabel">Add ingredients from the label</button>'}
@@ -285,23 +288,30 @@ function product(p,n){
   ${food&&additives(p).length?`<h3>Additives</h3><p>${esc(additives(p).map(t=>tag(t).toUpperCase()).join(', '))}</p><p class="meta">An additive is not automatically harmful.</p>`:''}
   ${food&&p.allergens_tags?.length?`<h3>Allergens listed</h3><p>${esc(p.allergens_tags.map(tag).join(', '))}</p>`:''}
   ${!food&&ing?`<h3>Fragrance allergens</h3><p>${frag.length?esc(frag.join(', '))+'. These can bother some people with sensitive skin.':'None of the common ones we check were found.'}${!frag.length&&/parfum|fragrance/i.test(ing)?' It does list fragrance, which can hide other ingredients.':''}</p>`:''}
+  ${usage(p)}${inside2(p)}
   ${r?.total?`<h3>Every ingredient</h3><p class="meta">${r.known} of ${r.total} rated. Tap one to see the details. Higher is safer.</p>${mix(r)}${ingredientRows(r)}`:''}
   <h3>${r?.total?'As written on the label':'Ingredients'}</h3><p class="ing">${esc(ing||'Not listed yet. Check the package.')}</p>
+  ${about(p)}
   ${p.mine||/^(fda|nih)-/.test(p.code)?'':bars(p.code)+`<p class="meta num">${esc(p.code)}</p>`}</div>
   <div id="better"></div>`;
   const b=$('#save'),has=()=>saved.some(x=>x.code===p.code),label=()=>b.textContent=has()?'Remove from saved':'Save product';label();
-  b.onclick=()=>{saved=has()?saved.filter(x=>x.code!==p.code):[slim(p),...saved];store('saved',saved);label()};
+  b.onclick=()=>{saved=has()?saved.filter(x=>x.code!==p.code):[watch(p),...saved];store('saved',saved);label();toast(has()?'Saved to your list':'Removed from your list')};
+  $('#rep').onclick=()=>{showReport(p);scrollTo(0,0)};
+  if($('#rout')){const rb=$('#rout'),rl=()=>rb.textContent=inRoutine(p.code)?'Remove from routine':'Add to routine';rl();rb.onclick=()=>{toggleRoutine(p);rl()}}
+  if($('#seen'))$('#seen').onclick=()=>{const s=saved.find(x=>x.code===p.code);s.was=[{ing:s.ing,at:s.at},...(s.was||[])].slice(0,5);s.ing=ingredients(p);s.at=Date.now();delete s.changed;store('saved',saved);toast('Updated');product(p,++run)};
+  if($('#vers'))$('#vers').onclick=()=>versions(p,run);
   const cb=$('#cmpb'),cl=()=>cb.textContent=inCmp(p.code)?`Compare now (${cmp.length})`:'Compare';cl();
-  cb.onclick=()=>{if(inCmp(p.code)){showCompare();scrollTo(0,0)}else{toggleCmp(p);cl();say(cmp.length>1?'Added. Tap Compare now to see them side by side.':'Added. Open another product and tap Compare.')}};
+  cb.onclick=()=>{if(inCmp(p.code)){showCompare();scrollTo(0,0)}else{toggleCmp(p);cl();toast('Added to compare');say(cmp.length>1?'Added. Tap Compare now to see them side by side.':'Added. Open another product and tap Compare.')}};
   if(!ing)findList(p,n);
   if($('#addLabel'))$('#addLabel').onclick=()=>{showLabel({name:title(p),kind:supp?'supps':food?'food':house?'house':kind==='food'||kind==='supps'||kind==='house'?'skin':kind});scrollTo(0,0)};
   showBetter(p,s,n);
 }
-function showSaved(){run++;inside(true);here('saved');say('');$('#view').innerHTML=`<h2 class="aisle">Saved products</h2>${saved.length?shelf(saved):'<p class="lead">Nothing saved yet. Open a product and tap Save product.</p>'}`}
+const EMPTYSHELF=`<div class="bare"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M45 46L70 12M115 46L90 12" fill="none" stroke="#a39874" stroke-width="6" stroke-linecap="round"/><path d="M18 44h124l-14 62H32z" fill="#c8372b"/><path d="M12 40h136v12H12z" fill="#a32a20"/><path d="M50 62v34M70 62v34M90 62v34M110 62v34" stroke="#f6efdc" stroke-width="6" stroke-linecap="round"/></svg><span class="lip"><span class="tag"><span class="t"><b>Your basket is empty</b>Open a product and tap Save product.</span></span></span></div><div class="row lead"><button class="btn" data-go="food">Find a product</button></div>`;
+function showSaved(){run++;inside(true);here('saved');say('');$('#view').innerHTML=`<h2 class="aisle">Saved products</h2>${saved.length?shelf(saved)+'<p class="lead">SCF looks for ingredient changes once a day when you open it.</p><div class="row lead"><button class="btn" id="chk">Check for changes now</button></div>':EMPTYSHELF}`;if($('#chk'))$('#chk').onclick=e=>{e.target.disabled=true;checkSaved(true)}}
 function showSettings(){
   run++;inside(true);here('settings');say('');
   const C=[['','Any country'],['en:united-states','United States'],['en:canada','Canada'],['en:united-kingdom','United Kingdom'],['en:france','France'],['en:germany','Germany'],['en:spain','Spain'],['en:italy','Italy'],['en:australia','Australia'],['en:saudi-arabia','Saudi Arabia'],['en:united-arab-emirates','United Arab Emirates'],['en:morocco','Morocco']];
-  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Settings</h2><h3>Ingredients I avoid</h3><form id="af"><input type="text" id="aw" placeholder="For example, peanut" aria-label="Ingredient to avoid"><button class="btn">Add</button></form><div class="row">${avoid.map((w,i)=>`<button class="btn quiet" data-rm="${i}">Remove ${esc(w)}</button>`).join('')}</div><p class="meta">This looks for the exact word in the listed ingredients, so it can miss things. For allergies, always read the package.</p><h3>Country for better options</h3><select id="country" aria-label="Country">${C.map(([v,l])=>`<option value="${v}"${v===country?' selected':''}>${l}</option>`).join('')}</select><h3>History</h3><button class="btn quiet" id="clear">Clear recent products</button><p class="meta">Everything is saved only in this browser.</p></div>`;
+  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Settings</h2><h3>Ingredients I avoid</h3><form id="af"><input type="text" id="aw" placeholder="For example, peanut" aria-label="Ingredient to avoid"><button class="btn">Add</button></form><div class="row">${avoid.map((w,i)=>`<button class="btn quiet" data-rm="${i}">Remove ${esc(w)}</button>`).join('')}</div><p class="meta">This looks for the exact word in the listed ingredients, so it can miss things. For allergies, always read the package.</p><h3>Country for better options</h3><select id="country" aria-label="Country">${C.map(([v,l])=>`<option value="${v}"${v===country?' selected':''}>${l}</option>`).join('')}</select><h3>History</h3><button class="btn quiet" id="clear">Clear recent products</button>${dataBox()}</div>`;wireData();
   $('#af').onsubmit=e=>{e.preventDefault();const w=$('#aw').value.trim().toLowerCase();if(w&&!avoid.includes(w)){avoid.push(w);store('avoid',avoid)}showSettings()};
   $('#country').onchange=e=>{country=e.target.value;store('country',country)};
   $('#clear').onclick=()=>{recent=[];store('recent',recent);say('Recent products cleared.')};
