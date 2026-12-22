@@ -85,7 +85,7 @@ function weigh(list,ctx){
     if(e&&ctx!=='eat'&&ONE.has(e.id)){past=true;w=Math.min(w,.5)}
     if(x.may)w=.3;
     if(e?.act&&e.id!=='fragrance'&&e.id!=='sugar')w=Math.max(w,.9); // matters even in tiny amounts
-    const amount=x.pct!=null?(x.est?'about ':'')+(x.pct>=1?Math.round(x.pct):x.pct>=.1?x.pct.toFixed(1):'under 0.1')+'%':x.may?'may contain':w>=1?'high on the list':w>=.6&&!past?'middle of the list':'small amount';
+    const amount=x.pct!=null?(x.est&&x.pct>=.1?'about ':'')+(x.pct>=1?Math.round(x.pct):x.pct>=.1?x.pct.toFixed(1):'under 0.1')+'%':x.may?'may contain':w>=1?'high on the list':w>=.6&&!past?'middle of the list':'small amount';
     return {...x,entry:e,score:s,w,amount,past};
   });
 }

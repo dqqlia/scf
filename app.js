@@ -188,8 +188,8 @@ async function better(p){
 const say=t=>$('#status').textContent=t;
 const slim=p=>({code:p.code,kind:p.kind,product_name:title(p),brands:brand(p),image_front_small_url:p.image_front_small_url,nutriscore_grade:p.nutriscore_grade,supp:isSupp(p)});
 // Lists show only the nutrition grade: search results lack the additives the full score needs.
-const item=p=>{const g=/^[a-e]$/.test(p.nutriscore_grade||'')?p.nutriscore_grade:'';return `<button class="item" data-code="${esc(p.code)}" data-k="${esc(p.kind)}">${img(p.image_front_small_url,title(p))}<span class="lip"><span class="tag"><span class="t"><b>${esc(title(p))}</b><span class="meta">${esc(brand(p)||(p.kind==='food'&&!g&&!isSupp(p)?'No grade':''))}</span></span>${g?`<span class="g ${{a:'great',b:'good',c:'fair',d:'low',e:'low'}[g]}" aria-label="Nutrition grade ${g.toUpperCase()}">${g.toUpperCase()}</span>`:''}</span></span></button>`};
-const shelf=a=>`<div class="shelves">${a.map(item).join('')}</div>`;
+const item=(p,s)=>{const g=/^[a-e]$/.test(p.nutriscore_grade||'')?p.nutriscore_grade:'';return `<button class="item" data-code="${esc(p.code)}" data-k="${esc(p.kind)}">${img(p.image_front_small_url,title(p))}<span class="lip"><span class="tag"><span class="t"><b>${esc(title(p))}</b><span class="meta">${esc(brand(p)||(p.kind==='food'&&!g&&!isSupp(p)?'No grade':''))}</span></span>${s?.v!=null?total(s.v):g?`<span class="g ${{a:'great',b:'good',c:'fair',d:'low',e:'low'}[g]}" aria-label="Nutrition grade ${g.toUpperCase()}">${g.toUpperCase()}</span>`:''}</span></span></button>`};
+const shelf=a=>`<div class="shelves">${a.map(p=>item(p)).join('')}</div>`;
 // Our own drawings for the home shelf. Tapping one searches for it.
 const lab=(x,y,t,c='#fff',z=13)=>t.split('|').map((l,i)=>`<text x="${x}" y="${y+i*z}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-size="${z}" fill="${c}">${l}</text>`).join('');
 const pill=(c,cap,t,ink)=>`<path d="M22 56q0-10 10-10h36q10 0 10 10v82q0 12-12 12H34q-12 0-12-12z" fill="${c}"/><rect x="26" y="22" width="48" height="24" rx="4" fill="${cap}"/><path d="M34 25v18M42 25v18M50 25v18M58 25v18M66 25v18" stroke="#0003" stroke-width="2"/><path d="M22 74h56v48H22z" fill="#fffdf6"/>${lab(50,105,t,ink,20)}`;
@@ -280,14 +280,14 @@ function product(p,n){
   ${r?.total?`<h3>Every ingredient</h3><p class="meta">${r.known} of ${r.total} rated. Tap one to see the details. Higher is safer.</p>${ingredientRows(r)}`:''}
   <h3>${r?.total?'As written on the label':'Ingredients'}</h3><p class="ing">${esc(ing||'Not listed yet. Check the package.')}</p>
   ${p.mine||/^(fda|nih)-/.test(p.code)?'':bars(p.code)+`<p class="meta num">${esc(p.code)}</p>`}</div>
-  ${food?'<div id="better"></div>':''}`;
+  <div id="better"></div>`;
   const b=$('#save'),has=()=>saved.some(x=>x.code===p.code),label=()=>b.textContent=has()?'Remove from saved':'Save product';label();
   b.onclick=()=>{saved=has()?saved.filter(x=>x.code!==p.code):[slim(p),...saved];store('saved',saved);label()};
   const cb=$('#cmpb'),cl=()=>cb.textContent=inCmp(p.code)?`Compare now (${cmp.length})`:'Compare';cl();
   cb.onclick=()=>{if(inCmp(p.code)){showCompare();scrollTo(0,0)}else{toggleCmp(p);cl();say(cmp.length>1?'Added. Tap Compare now to see them side by side.':'Added. Open another product and tap Compare.')}};
   if(!ing)findList(p,n);
   if($('#addLabel'))$('#addLabel').onclick=()=>{showLabel({name:title(p),kind:supp?'supps':food?'food':house?'house':kind==='food'||kind==='supps'||kind==='house'?'skin':kind});scrollTo(0,0)};
-  if(food&&rank(p)!==null&&rank(p)>1)better(p).then(a=>{if(n===run)$('#better').innerHTML=`<h2 class="aisle">Better options</h2>${a.length?'<p class="lead">Same type of product, with a better nutrition grade or less processing.</p>'+shelf(a):'<p class="lead">None found in this category.</p>'}`}).catch(()=>{if(n===run)$('#better').innerHTML='<h2 class="aisle">Better options</h2><p class="lead">These could not load. Try again in a minute.</p>'});
+  showBetter(p,s,n);
 }
 function showSaved(){run++;inside(true);say('');$('#view').innerHTML=`<h2 class="aisle">Saved products</h2>${saved.length?shelf(saved):'<p class="lead">Nothing saved yet. Open a product and tap Save product.</p>'}`}
 function showSettings(){

@@ -11,6 +11,7 @@ Product data comes from [Open Food Facts](https://world.openfoodfacts.org) and [
 - `engine.js`: reads an ingredient list, looks up each item and works out the score (no page code, so it can be reused)
 - `screens.js`: ingredient guide, ingredient page, label check, comparison and scoring guide
 - `lists.js`: finds missing ingredient lists in the FDA and NIH label databases
+- `swaps.js`: healthier alternatives for low-scoring products
 - `data/ingredients.json`: the ingredient database
 - `ocr/`: Tesseract.js, which reads label photos on the device
 
