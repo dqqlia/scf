@@ -34,7 +34,11 @@ input[type=search],input[type=text],select{flex:1;width:100%;min-height:48px;pad
 .btn{min-height:46px;padding:8px 18px;border:0;border-radius:4px;background:var(--tag);color:var(--ink);font-weight:700}
 .btn:hover{background:#ffe172}
 .dark{background:var(--red);color:#fff}.dark:hover{background:#b81d14}
-.seg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;margin-bottom:8px}
+/* One row of tabs that slides sideways when it does not fit. */
+.seg{position:relative;display:flex;gap:16px;margin:0 -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.seg::-webkit-scrollbar{display:none}
+.seg .btn{flex:none;white-space:nowrap}.seg .btn:first-child{margin-left:auto}.seg .btn:last-child{margin-right:auto}
+.seg .btn:focus-visible{outline-offset:-3px}
 .seg .btn{background:none;color:var(--board);font:800 21px/1 "Barlow Condensed",sans-serif;padding:6px 2px;border-radius:0;border-bottom:5px solid transparent}
 .seg .btn[aria-pressed=true]{border-color:var(--tag);color:var(--tag)}
 #status{padding:14px 16px;text-align:center;font-weight:600}
@@ -63,11 +67,15 @@ input[type=search],input[type=text],select{flex:1;width:100%;min-height:48px;pad
 .receipt h3{font:800 23px/1.1 "Barlow Condensed",sans-serif;margin:20px 0 8px;padding-top:18px;border-top:2px dashed #b8b09a}
 .receipt h3:first-child{border:0;margin-top:0;padding-top:0}
 .receipt .meta{color:var(--soft);font-size:14px}
-.shop{text-align:center;font:900 italic 30px/1 "Barlow Condensed",sans-serif;color:var(--red);padding-bottom:16px;margin:0 0 18px;border-bottom:2px dashed #b8b09a}
-.head{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:center}
-.head .pic{width:118px;height:140px}
+.shop{text-align:center;font:900 italic 26px/1 "Barlow Condensed",sans-serif;color:var(--red);padding-bottom:12px;margin:0 0 16px;border-bottom:2px dashed #b8b09a}
+.head{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.head .pic{width:96px;height:112px}
+/* Save is the main action, Compare is the quieter one. */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.acts .btn{padding:8px 6px}
+.quiet{background:none;box-shadow:inset 0 0 0 2px var(--ink)}.quiet:hover{background:#1c1a1712}
 .head .btn{font-family:Barlow,sans-serif}
-.score{width:178px;height:178px;margin:22px auto 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transform:rotate(-9deg);clip-path:polygon(93.0% 50.0%, 99.2% 58.7%, 90.4% 64.7%, 93.3% 75.0%, 82.9% 77.6%, 82.1% 88.3%, 71.5% 87.2%, 67.1% 97.0%, 57.5% 92.3%, 50.0% 100.0%, 42.5% 92.3%, 32.9% 97.0%, 28.5% 87.2%, 17.9% 88.3%, 17.1% 77.6%, 6.7% 75.0%, 9.6% 64.7%, 0.8% 58.7%, 7.0% 50.0%, 0.8% 41.3%, 9.6% 35.3%, 6.7% 25.0%, 17.1% 22.4%, 17.9% 11.7%, 28.5% 12.8%, 32.9% 3.0%, 42.5% 7.7%, 50.0% 0.0%, 57.5% 7.7%, 67.1% 3.0%, 71.5% 12.8%, 82.1% 11.7%, 82.9% 22.4%, 93.3% 25.0%, 90.4% 35.3%, 99.2% 41.3%)}
+.score{width:178px;height:178px;margin:16px auto 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transform:rotate(-9deg);clip-path:polygon(93.0% 50.0%, 99.2% 58.7%, 90.4% 64.7%, 93.3% 75.0%, 82.9% 77.6%, 82.1% 88.3%, 71.5% 87.2%, 67.1% 97.0%, 57.5% 92.3%, 50.0% 100.0%, 42.5% 92.3%, 32.9% 97.0%, 28.5% 87.2%, 17.9% 88.3%, 17.1% 77.6%, 6.7% 75.0%, 9.6% 64.7%, 0.8% 58.7%, 7.0% 50.0%, 0.8% 41.3%, 9.6% 35.3%, 6.7% 25.0%, 17.1% 22.4%, 17.9% 11.7%, 28.5% 12.8%, 32.9% 3.0%, 42.5% 7.7%, 50.0% 0.0%, 57.5% 7.7%, 67.1% 3.0%, 71.5% 12.8%, 82.1% 11.7%, 82.9% 22.4%, 93.3% 25.0%, 90.4% 35.3%, 99.2% 41.3%)}
 .score.great{background:var(--great)}.score.good{background:var(--good)}.score.fair{background:var(--fair)}.score.low{background:var(--low)}
 .score strong{font:900 86px/.82 "Barlow Condensed",sans-serif;letter-spacing:-.03em}
 .score span{font:900 italic 27px/1 "Barlow Condensed",sans-serif;margin-top:5px}
@@ -96,6 +104,7 @@ nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stro
 #scan svg{width:30px;height:30px}
 footer{font-size:14px;padding-top:26px;padding-bottom:28px;max-width:720px}
 footer a{color:var(--tag)}
+@media(max-width:620px){.seg{padding-right:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}}
 @media(min-width:760px){.shelves{grid-template-columns:repeat(4,1fr)}.try{grid-template-columns:repeat(6,1fr)}main{padding:0 16px}h1 button{font-size:92px}}
 @media(prefers-reduced-motion:reduce){.goods svg,.pic{transition:none}}
 .score .long{font-size:20px;text-align:center;max-width:120px}
