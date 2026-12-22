@@ -186,8 +186,6 @@ nav [aria-current]{color:var(--tag)}
 @media(prefers-reduced-motion:reduce){.seg{scroll-behavior:auto}}
 @media(max-width:345px){nav{padding-left:2px;padding-right:2px}.tools .btn svg{display:none}}
 @media(min-width:760px){.tools{grid-template-columns:repeat(3,1fr);max-width:none}.counter{border-radius:0 0 var(--r2) var(--r2)}.goods svg{height:190px}}
-/* The free host adds its own badge. Keep it visible, but above the menu so it never covers Scan, Photo or Settings. */
-@media(max-width:1000px){#nl-badge-frame{bottom:calc(88px + env(safe-area-inset-bottom))!important}body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(164px + env(safe-area-inset-bottom))}}
 /* Big screens: the receipt on one side, better options on the other. */
 @media(min-width:1000px){.in,main,footer{max-width:1080px}#view:has(>#better:not(:empty)){display:grid;grid-template-columns:460px minmax(0,1fr);gap:var(--s6);align-items:start}#view:has(>#better:not(:empty))>.receipt{width:100%;margin-left:0}#better .shelves{grid-template-columns:repeat(3,1fr)}#better .aisle{margin-top:var(--s4)}#better .tools{grid-template-columns:1fr 1fr}}
 @media print{body{background:#fff;padding:0}header,nav,footer,#toast,.acts,.back,#status{display:none!important}.receipt{clip-path:none;margin:0 auto;max-width:640px;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
