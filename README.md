@@ -48,3 +48,6 @@ Rule for combinations: only add one with a source you have read, and say how str
 
 ## Not built, because it needs a paid or private server
 Accounts and sync, an admin login, push notifications, live prices, and product recognition from a package photo.
+
+## Pages, Back and offline
+`nav.js` loads last. It wraps each page function so the phone's Back button moves inside SCF. `sw.js` keeps copies of the site and the last 80 opened products for use with no internet; online, the newest version always wins. When a file changes, raise the `?v` number in `index.html` and `VERSION` in `app.js`.

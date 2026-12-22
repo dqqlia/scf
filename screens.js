@@ -18,7 +18,7 @@ const row=(name,meta,s,attr)=>`<button class="ir" ${attr}><span><b>${esc(name)}<
 const CTX={leave:'left on skin',rinse:'washed off',eat:'eaten'};
 let backTo=null; // where "Back" goes from an ingredient page
 const backBtn=()=>backTo?`<button class="btn back" id="back">${esc(backTo.label)}</button>`:'';
-const wireBack=()=>{const b=$('#back');if(b)b.onclick=()=>{backTo.go();scrollTo(0,0)}};
+const wireBack=()=>{const b=$('#back');if(b)b.onclick=()=>goBack(()=>{backTo.go();scrollTo(0,0)})};
 
 function ingredientRows(r){
   return r.rows.map(x=>x.entry?row(x.text,`${x.entry.cls}, ${x.amount}${x.score==null?`, not rated for being ${CTX[r.ctx]}`:''}`,x.score,`data-ing="${esc(x.entry.id)}"`):row(x.text,'Not rated yet. Tap to look it up.',null,`data-unknown="${esc(x.text)}"`)).join('');
@@ -154,4 +154,3 @@ $('#view').addEventListener('click',e=>{
   scrollTo(0,0);
 });
 
-kinds();home();start();

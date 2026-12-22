@@ -103,7 +103,7 @@ function showReport(p){
   ${r?.total?`<h3>Ingredients</h3><p>${r.known} of ${r.total} rated.</p>${mix(r)}`:''}
   ${refs.length?`<h3>References</h3>${refList(refs)}`:''}
   <h3>About this report</h3><dl class="facts"><div><dt>Made on</dt><span class="dots"></span><dd>${day(Date.now())}</dd></div><div><dt>Source</dt><span class="dots"></span><dd>${l}</dd></div><div><dt>Complete</dt><span class="dots"></span><dd>${f.have} of ${f.L.length}</dd></div></dl><p class="meta">Ratings were written with AI and not checked by a doctor. This is general information, not medical advice.</p>`);
-  $('#back').onclick=()=>{backTo={label:'Back to product',go:()=>{say('');product(p,++run)}};product(p,++run);scrollTo(0,0)};
+  $('#back').onclick=()=>goBack(()=>{backTo={label:'Back to product',go:()=>{say('');product(p,++run)}};product(p,++run);scrollTo(0,0)});
   $('#print').onclick=()=>print();
   $('#share').onclick=async()=>{
     const text=`${title(p)}: ${s?`${s.v} of 100, ${s.word}`:'no score yet'}.${cuts.length?` Main concerns: ${Logic.list(cuts.slice(0,3).map(c=>c.name))}.`:''} From SCF, ${day(Date.now())}. General information, not medical advice.`;
@@ -125,7 +125,7 @@ function wireData(){
       if(Array.isArray(o.avoid))store('avoid',o.avoid.filter(x=>typeof x==='string').slice(0,200));if(typeof o.country==='string')store('country',o.country);if(o.prefs)store('prefs',{ff:!!o.prefs.ff});location.reload()}
     catch{toast('That is not an SCF backup file.')}
   };
-  let sure=false;$('#wipe').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to delete everything';e.target.classList.add('dark');return}for(const k of KEYS)localStorage.removeItem('scf.'+k);localStorage.removeItem('scf.welcome2');location.reload()};
+  let sure=false;$('#wipe').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to delete everything';e.target.classList.add('dark');return}for(const k of KEYS)localStorage.removeItem('scf.'+k);localStorage.removeItem('scf.welcome2');window.caches?.delete('scf-products');location.reload()};
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-rr],[data-go]');if(!t)return;

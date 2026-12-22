@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SCF</title>
+<meta name="description" content="Check what's in your food, skincare, makeup, supplements and household products.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SCF"><meta property="og:title" content="SCF: a better way to shop smarter">
+<meta property="og:description" content="Check what's in your food, skincare, makeup, supplements and household products.">
+<meta property="og:url" content="https://dqqlia.github.io/scf/"><meta property="og:image" content="https://dqqlia.github.io/scf/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A red SCF shopping basket full of everyday products">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="SCF">
 <meta name="theme-color" content="#0f4336">
@@ -48,7 +53,8 @@ input[type=search],input[type=text],select{flex:1;width:100%;min-height:48px;pad
 .seg .btn{background:none;color:var(--board);font:800 21px/1 var(--sign);padding:6px 0;border-radius:0;border-bottom:5px solid transparent}
 .seg .btn[aria-pressed=true]{border-color:var(--tag);color:var(--tag)}
 #status{padding:14px 16px;text-align:center;font-weight:600}
-#status:empty{padding:8px}
+#status:empty{padding:4px}.inside #status:empty{padding:0}
+#net{margin:var(--s2) auto 0;width:max-content;max-width:calc(100% - 32px);padding:var(--s2) var(--s3);border-radius:var(--r);background:var(--board);color:var(--ink);font-weight:600;font-size:var(--small);text-align:center}
 .aisle{margin:var(--s6) var(--s4) var(--s2);font:900 italic var(--t1)/1 var(--sign);letter-spacing:0;color:var(--cream)}
 .lead{margin:0 var(--s4) var(--s3)}
 .shelves{display:grid;grid-template-columns:repeat(2,1fr)}
@@ -265,16 +271,19 @@ html:has(#welcome[open]){overflow:hidden}
   <form id="form" role="search"><input id="q" type="search" placeholder="Product or barcode" aria-label="Product name or barcode number"><button class="btn dark">Search</button></form>
   <div class="seg" role="group" aria-label="Product type"><button class="btn" data-kind="food">Food</button><button class="btn" data-kind="supps">Supplements</button><button class="btn" data-kind="skin">Skincare</button><button class="btn" data-kind="makeup">Makeup</button><button class="btn" data-kind="beauty">Hair &amp; body</button><button class="btn" data-kind="house">Household</button></div>
 </div></header>
+<p id="net" role="status" hidden>No internet. Pages you opened before still work.</p>
+<noscript><p class="lead">SCF needs JavaScript. Turn it on in your browser settings.</p></noscript>
 <nav aria-label="Main"><div><button id="homeNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button><button id="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>Saved</button><button id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Scan</button><button id="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg>Photo</button><button id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button></div></nav>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="labelFile" accept="image/*" hidden>
 <main><div id="reader"></div><div id="cam"><button class="btn" id="flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg><span>Flash on</span></button><button class="btn quiet" id="lens" hidden>Switch camera</button><button class="btn dark" id="stop" aria-label="Stop camera" hidden>Stop</button></div><div id="status" role="status"></div><div id="view"></div></main>
 <footer>Product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a> and <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener">Open Products Facts</a>, written by volunteers under the Open Database License. Some lists come from <a href="https://open.fda.gov" target="_blank" rel="noopener">FDA</a> and <a href="https://dsld.od.nih.gov" target="_blank" rel="noopener">NIH</a> labels. It can be wrong or old, so check the package, especially for allergies. This app gives general information, not medical advice. It can't tell you if a product causes or prevents cancer.</footer>
-<script src="engine.js?v16"></script>
-<script src="app.js?v16"></script>
-<script src="lists.js?v16"></script>
-<script src="swaps.js?v16"></script>
-<script src="logic.js?v16"></script>
-<script src="extras.js?v16"></script>
-<script src="screens.js?v16"></script>
+<script src="engine.js?v17"></script>
+<script src="app.js?v17"></script>
+<script src="lists.js?v17"></script>
+<script src="swaps.js?v17"></script>
+<script src="logic.js?v17"></script>
+<script src="extras.js?v17"></script>
+<script src="screens.js?v17"></script>
+<script src="nav.js?v17"></script>
 </body>
 </html>

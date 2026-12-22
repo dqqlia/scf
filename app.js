@@ -9,7 +9,7 @@ const HOST={food:'https://world.openfoodfacts.org',beauty:'https://world.openbea
 const base=k=>k==='house'?'house':['skin','beauty','makeup'].includes(k)?'beauty':'food';
 const isSupp=p=>!!p.supp||(p.categories_tags||[]).includes('en:dietary-supplements');
 const FIELDS='code,product_name,product_name_en,brands,image_front_small_url,quantity,nutriscore_grade,nova_group,additives_tags,nutrient_levels,nutriments,ingredients_text,ingredients_text_en,allergens_tags,categories_tags,labels_tags,last_modified_t,data_sources_tags';
-const ready=fetch('data/ingredients.json?v16').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
+const ready=fetch('data/ingredients.json?v17').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
 
 // The newer search uses other field names; turn its results into the usual shape.
 const SFIELDS=FIELDS+',categories,labels,additives';
@@ -311,14 +311,15 @@ function showSaved(){run++;inside(true);here('saved');say('');$('#view').innerHT
 function showSettings(){
   run++;inside(true);here('settings');say('');
   const C=[['','Any country'],['en:united-states','United States'],['en:canada','Canada'],['en:united-kingdom','United Kingdom'],['en:france','France'],['en:germany','Germany'],['en:spain','Spain'],['en:italy','Italy'],['en:australia','Australia'],['en:saudi-arabia','Saudi Arabia'],['en:united-arab-emirates','United Arab Emirates'],['en:morocco','Morocco']];
-  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Settings</h2><h3>Ingredients I avoid</h3><form id="af"><input type="text" id="aw" placeholder="For example, peanut" aria-label="Ingredient to avoid"><button class="btn">Add</button></form><div class="row">${avoid.map((w,i)=>`<button class="btn quiet" data-rm="${i}">Remove ${esc(w)}</button>`).join('')}</div><p class="meta">This looks for the exact word in the listed ingredients, so it can miss things. For allergies, always read the package.</p><h3>Country for better options</h3><select id="country" aria-label="Country">${C.map(([v,l])=>`<option value="${v}"${v===country?' selected':''}>${l}</option>`).join('')}</select><h3>History</h3><button class="btn quiet" id="clear">Clear recent products</button>${dataBox()}</div>`;wireData();
+  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>Settings</h2><h3>Ingredients I avoid</h3><form id="af"><input type="text" id="aw" placeholder="For example, peanut" aria-label="Ingredient to avoid"><button class="btn">Add</button></form><div class="row">${avoid.map((w,i)=>`<button class="btn quiet" data-rm="${i}">Remove ${esc(w)}</button>`).join('')}</div><p class="meta">This looks for the exact word in the listed ingredients, so it can miss things. For allergies, always read the package.</p><h3>Country for better options</h3><select id="country" aria-label="Country">${C.map(([v,l])=>`<option value="${v}"${v===country?' selected':''}>${l}</option>`).join('')}</select><h3>History</h3><div class="row"><button class="btn quiet" id="clear">Clear recent products</button><button class="btn quiet" id="again">See the welcome screen</button></div>${dataBox()}</div>`;wireData();
   $('#af').onsubmit=e=>{e.preventDefault();const w=$('#aw').value.trim().toLowerCase();if(w&&!avoid.includes(w)){avoid.push(w);store('avoid',avoid)}showSettings()};
   $('#country').onchange=e=>{country=e.target.value;store('country',country)};
-  $('#clear').onclick=()=>{recent=[];store('recent',recent);say('Recent products cleared.')};
+  $('#clear').onclick=()=>{recent=[];store('recent',recent);window.caches?.delete('scf-products');toast('Recent products cleared')};
+  $('#again').onclick=()=>{for(const s of ['localStorage','sessionStorage'])try{window[s].removeItem('scf.welcome2')}catch{}location.reload()};
 }
 
 // ---------- barcode reader, loaded only when needed ----------
-const VERSION='v16';
+const VERSION='v17';
 let reader,busy=false,zx;
 const FORMATS=['EAN13','EAN8','UPCA','UPCE'];
 // Short UPC codes are squeezed. The databases use the full number.
@@ -444,7 +445,7 @@ $('#file').onchange=async e=>{
 };
 $('#form').onsubmit=e=>{e.preventDefault();stop();search($('#q').value)};
 $('#home').onclick=$('#homeNav').onclick=()=>{stop();$('#q').value='';home()};
-$('#scan').onclick=()=>FILE?$('#file').click():scan();$('#stop').onclick=()=>{stop();say('')};$('#photo').onclick=()=>$('#file').click();
+$('#scan').onclick=()=>FILE?$('#file').click():scan();$('#stop').onclick=()=>{stop();say('');goBack(home)};$('#photo').onclick=()=>$('#file').click();
 $('#saved').onclick=()=>{stop();showSaved()};$('#settings').onclick=()=>{stop();showSettings()};
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;store('kind',kind);kinds();if($('#q').value.trim())search($('#q').value);else if(!document.body.classList.contains('inside'))home()});
 $('#view').addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(t){$('#q').value=t.dataset.try;search(t.dataset.try)}
