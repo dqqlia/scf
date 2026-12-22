@@ -321,13 +321,29 @@ function showSettings(){
 let reader,busy=false;
 const lib=()=>window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='html5-qrcode.min.js';s.onload=ok;s.onerror=()=>no(Error());document.head.append(s)});
 async function make(){await lib();const F=Html5QrcodeSupportedFormats;return new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E],verbose:false})}
-async function stop(){const r=reader;reader=null;$('#stop').hidden=true;if(r){try{await r.stop()}catch{}try{r.clear()}catch{}}}
+// Flash: only some phones and browsers let a website use the light, so the button shows only when it can work.
+const camTrack=()=>$('#reader video')?.srcObject?.getVideoTracks()[0];
+const flashUI=on=>{const b=$('#flash');b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'Flash off':'Flash on'};
+async function findFlash(r){
+  // Some phones report the light a moment after the camera opens.
+  for(const ms of [0,500,1500]){
+    await new Promise(ok=>setTimeout(ok,ms));if(reader!==r)return;
+    if(camTrack()?.getCapabilities?.().torch){$('#flash').hidden=false;return}
+  }
+  say("Point the camera at the barcode. This browser doesn't let websites use the flash. Too dark? Tap Photo and use your camera's flash.");
+}
+$('#flash').onclick=async()=>{
+  const on=$('#flash').getAttribute('aria-pressed')!=='true';
+  try{await camTrack().applyConstraints({advanced:[{torch:on}]});flashUI(on)}
+  catch{$('#flash').hidden=true;say("The flash didn't turn on. Tap Photo and use your camera's flash.")}
+};
+async function stop(){const r=reader;reader=null;$('#stop').hidden=$('#flash').hidden=true;flashUI(false);if(r){try{await r.stop()}catch{}try{r.clear()}catch{}}}
 async function scan(){
   if(busy)return;busy=true;inside(true);scrollTo(0,0);await stop();say('Starting camera…');
   try{
     reader=await make();let done=false;
     await reader.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h*.5,180))})},async t=>{if(done)return;done=true;await stop();open_(t,base(kind))},()=>{});
-    $('#stop').hidden=false;say('Point the camera at the barcode.');
+    $('#stop').hidden=false;say('Point the camera at the barcode.');findFlash(reader);
   }catch{await stop();say(window.isSecureContext&&location.protocol!=='file:'?"The camera didn't start. Allow camera access, or type the barcode number.":'The camera only works on the online version. Type the barcode number, or use Barcode photo.')}
   busy=false;
 }
