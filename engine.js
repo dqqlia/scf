@@ -8,13 +8,17 @@ function use(db){
   for(const e of db.items)for(const n of [e.n,...e.aka]){const k=norm(n);if(!alias.has(k))alias.set(k,e)}
 }
 // Words that do not change what an ingredient is.
-const EXTRA=/\b(organic|natural|pure|raw|fresh|dried|dry|roasted|toasted|refined|unrefined|expeller[- ]pressed|cold[- ]pressed|virgin|crushed|chopped|ground|minced|sliced|diced|cooked|pasteurized|pasteurised|non[- ]?gmo|fair trade|filtered|granulated|ripe|frozen|unsulphured|sprouts?|sprouted|powder|powdered|grade a|ultra filtered|whole|dehydrated|freeze[- ]dried|chopped|puree|pur[ée]e|biologique|bio)\b/g;
+const EXTRA=/\b(organic|natural|pure|raw|fresh|dried|dry|roasted|toasted|refined|unrefined|expeller[- ]pressed|cold[- ]pressed|virgin|crushed|chopped|ground|minced|sliced|diced|cooked|pasteurized|pasteurised|non[- ]?gmo|fair trade|filtered|granulated|ripe|frozen|unsulphured|pdr|ext|extract|std|standardized|certified|leaf|leaves|root|fruit|stem|whole plant|whole fruit|juice (?:powder|pdr)|vegetable|vegetarian|sprouts?|sprouted|powder|powdered|grade a|ultra filtered|whole|dehydrated|freeze[- ]dried|chopped|puree|pur[ée]e|biologique|bio)\b/g;
 function match(name){
   const n=norm(name);if(!n)return null;
   const tries=[n,n.replace(/^([a-z])\s?(\d{3,4}[a-z]?)$/,'$1$2'),n.replace(/^(e\d{3,4}[a-h]?)[ivx]+$/,'$1'),n.replace(/^ci(\d)/,'ci $1')];
   const slim=norm(n.replace(EXTRA,' '));tries.push(slim,slim.replace(/s$/,''),slim+'s',slim.replace(/y$/,'ies'),slim.replace(/ies$/,'y'),slim.replace(/fibre/,'fiber').replace(/flavour/g,'flavor'));
   if(n.includes('/'))tries.push(...n.split('/').map(norm));
+  if(n.includes('('))tries.push(norm(n.replace(/\(.*?\)/g,' ')),norm(n.replace(/\(.*?\)/g,' ').replace(/\d+:\d+/g,' ').replace(EXTRA,' ')));
+  tries.push(norm(n.replace(/\d+:\d+/g,' ').replace(/\./g,' ').replace(EXTRA,' ')));
   for(const t of tries)if(t&&alias.has(t))return alias.get(t);
+  if(/^(lactobacillus|bifidobacterium|lactococcus|streptococcus thermophilus|propionibacterium|lacticaseibacillus|limosilactobacillus|bacillus coagulans)\b/.test(n))return byId.get('probiotics')||null;
+  if(/^(natural|artificial)\b.*\bflavou?r(s|ing|ings)?$/.test(n))return byId.get('natural-flavor')||null;
   return null;
 }
 const ROLE=/^(emulsifiers?|stabili[sz]ers?|thickeners?|preservatives?|colou?rs?|antioxidants?|acidity regulators?|acids?|sweeteners?|raising agents?|gelling agents?|humectants?|flavou?r enhancers?|anti-?caking agents?|firming agents?|vitamins?|minerals?|active ingredients?|inactive ingredients?|other ingredients?|ingredients?|ingredientes|ingr[ée]dients|inci)$/i;

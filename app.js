@@ -133,6 +133,7 @@ async function once(url){
   cache.set(url,j);return j;
 }
 async function byCode(code,k){
+  if(/^(fda|nih)-/.test(code))return official.open(code);
   if(/^label-/.test(code))return labels.find(p=>p.code===code)||null;
   const j=await get(`${HOST[k]}/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS},ingredients`);
   return j.product&&(j.product.product_name||j.product.product_name_en||j.product.ingredients_text)?{...j.product,code:j.product.code||code,kind:k}:null;
@@ -141,6 +142,12 @@ async function find(q,k){
   const tab=k;k=base(tab);
   const local=FILE&&tab==='food'?inPack(q):[];
   if(local.length>=6)return local;
+  // Official labels join the shelf. Products with an ingredient list come first.
+  if(tab!=='food'&&tab!=='house'){
+    const [a,b]=await Promise.allSettled([online(q,k,tab),official.search(q,tab)]);
+    if(a.status==='rejected'&&!b.value?.length)throw a.reason;
+    const all=a.value||[];return [...all.filter(p=>ingredients(p)),...(b.value||[]),...all.filter(p=>!ingredients(p))];
+  }
   try{const a=await online(q,k,tab),seen=new Set(local.map(p=>p.code));return [...local,...a.filter(p=>!seen.has(p.code))]}
   catch(e){if(local.length)return local;throw e}
 }
@@ -244,7 +251,8 @@ async function search(q){
 async function open_(code,k){
   inside(true);const n=++run;say('Loading…');$('#view').innerHTML='';
   try{
-    let p=null;for(const x of [k,...Object.keys(HOST).filter(x=>x!==k)])if(p=await byCode(code,x))break;
+    let p=null;for(const x of [k,...Object.keys(HOST).filter(x=>x!==k)])if((p=await byCode(code,x))||/^(fda|nih|label)-/.test(code))break;
+    if(!p)p=await official.barcode(code).catch(()=>null);
     await ready;
     if(n!==run)return;
     if(!p){say(`Barcode ${code} is not in the database yet. Try searching by name, or check its label.`);$('#view').innerHTML=TOOLS(['label']);return}
@@ -257,10 +265,10 @@ function product(p,n){
   const level={low:'low',moderate:'medium',high:'high'},cls={low:'great',moderate:'fair',high:'low'};
   const facts=[['fat','Fat'],['saturated-fat','Saturated fat'],['sugars','Sugars'],['salt','Salt'],['fiber','Fiber'],['proteins','Protein']].filter(([k])=>nu[k+'_100g']!==undefined&&nu[k+'_100g']!=='');
   const frag=ALLERGENS.filter(a=>word(ing,a));
-  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><div class="head">${img(p.image_front_small_url,title(p))}<div><h2>${esc(title(p))}</h2><p class="meta">${esc([brand(p),p.quantity].filter(Boolean).join(', '))}</p><div class="row"><button class="btn" id="save"></button><button class="btn" id="cmpb"></button></div></div></div>${p.mine?'<p class="meta">From a label you added. Saved only on this device.</p>':''}
+  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><div class="head">${img(p.image_front_small_url,title(p))}<div><h2>${esc(title(p))}</h2><p class="meta">${esc([brand(p),p.quantity].filter(Boolean).join(', '))}</p><div class="row"><button class="btn" id="save"></button><button class="btn" id="cmpb"></button></div></div></div>${p.mine?'<p class="meta">From a label you added. Saved only on this device.</p>':''}${p.source?`<p class="meta">Ingredients from: <a href="${esc(p.source.u)}" target="_blank" rel="noopener">${esc(p.source.n)}</a>${p.source.d?', '+esc(p.source.d):''}.${p.source.old?' <b>This version is no longer sold.</b>':''} Compare it with your package, because formulas change.</p>`:''}
   ${bad.length?`<p class="note warn"><b>On your avoid list:</b> ${esc(bad.join(', '))}</p>`:''}
   ${s?`<div class="score ${s.cls}"><strong>${s.v}</strong><span${s.word.length>9?' class="long"':''}>${s.word}</span></div><h3>Why this score</h3><dl class="facts">${s.food?s.parts.map(x=>`<div><dt>${esc(x[0])}</dt><span class="dots"></span><dd>${x[1]} of ${x[2]}</dd></div>`).join(''):'<div><dt>Starts at</dt><span class="dots"></span><dd>100</dd></div>'}</dl>${s.food&&s.cuts.length?'<p class="meta">Ingredients that lowered the ingredient points:</p>':''}<dl class="facts">${s.cuts.slice(0,8).map(c=>`<div><dt><button class="lk" data-ing="${c.id}">${esc(c.name)}</button></dt><span class="dots"></span><dd>${s.food?esc(c.why):'-'+c.pts.toFixed(1)}</dd></div>`).join('')}${!s.food&&s.cuts.length>8?`<div><dt>${s.cuts.length-8} smaller ones</dt><span class="dots"></span><dd>-${s.cuts.slice(8).reduce((a,c)=>a+c.pts,0).toFixed(1)}</dd></div>`:''}</dl>${s.cuts.length?'':'<p class="meta">No rated ingredient took points off.</p>'}<p class="total"><span>Score</span><span>${s.v} of 100</span></p><p class="meta">${esc(s.notes.join(' '))} ${food?'This rates general nutrition and ingredients, not cancer risk.':`Rated as a product that is ${p.kind==='house'?'used for cleaning and rinsed away':CTX[ctxOf(p)]}.`} <button class="lk" data-tool="how">How scoring works</button></p>`:`<p class="note">${ing?'Too few of these ingredients are rated to give a fair score.':'No score yet, because the ingredient list is missing.'}</p>`}
-  ${ing?'':'<button class="btn" id="addLabel">Add ingredients from the label</button>'}
+  ${ing?'':'<div id="online"></div><button class="btn" id="addLabel">Add ingredients from the label</button>'}
   ${supp?`<h3>Before you take it</h3>${sn.length?`<ul>${sn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Nothing on our short list was found. That does not mean it is proven safe.</p>'}<p><b>In cancer treatment, pregnant or on any medicine?</b> Ask your care team or a pharmacist first. Even vitamins can get in the way of treatment.</p><p class="meta">Supplements are usually not checked as strictly as medicines, and this app does not check doses.</p>`:''}
   ${house?'<h3>Good to know</h3><p><b>Never mix cleaning products,</b> above all bleach with ammonia or acids. It can make toxic gas.</p><p class="meta">Household labels often list only some ingredients. Follow the safety directions on the package.</p>':''}
   ${!food&&!house&&ing?`<h3>Good to know</h3>${kn.length?`<ul>${kn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Nothing on our short caution list was found.</p>'}<p class="meta">Test new products on a small spot first. During radiation treatment, ask your care team before putting anything on treated skin.</p>${does.length?`<h3>What some ingredients do</h3><ul>${does.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}
@@ -271,12 +279,13 @@ function product(p,n){
   ${!food&&ing?`<h3>Fragrance allergens</h3><p>${frag.length?esc(frag.join(', '))+'. These can bother some people with sensitive skin.':'None of the common ones we check were found.'}${!frag.length&&/parfum|fragrance/i.test(ing)?' It does list fragrance, which can hide other ingredients.':''}</p>`:''}
   ${r?.total?`<h3>Every ingredient</h3><p class="meta">${r.known} of ${r.total} rated. Tap one to see the details. Higher is safer.</p>${ingredientRows(r)}`:''}
   <h3>${r?.total?'As written on the label':'Ingredients'}</h3><p class="ing">${esc(ing||'Not listed yet. Check the package.')}</p>
-  ${p.mine?'':bars(p.code)+`<p class="meta num">${esc(p.code)}</p>`}</div>
+  ${p.mine||/^(fda|nih)-/.test(p.code)?'':bars(p.code)+`<p class="meta num">${esc(p.code)}</p>`}</div>
   ${food?'<div id="better"></div>':''}`;
   const b=$('#save'),has=()=>saved.some(x=>x.code===p.code),label=()=>b.textContent=has()?'Remove from saved':'Save product';label();
   b.onclick=()=>{saved=has()?saved.filter(x=>x.code!==p.code):[slim(p),...saved];store('saved',saved);label()};
   const cb=$('#cmpb'),cl=()=>cb.textContent=inCmp(p.code)?`Compare now (${cmp.length})`:'Compare';cl();
   cb.onclick=()=>{if(inCmp(p.code)){showCompare();scrollTo(0,0)}else{toggleCmp(p);cl();say(cmp.length>1?'Added. Tap Compare now to see them side by side.':'Added. Open another product and tap Compare.')}};
+  if(!ing)findList(p,n);
   if($('#addLabel'))$('#addLabel').onclick=()=>{showLabel({name:title(p),kind:supp?'supps':food?'food':house?'house':kind==='food'||kind==='supps'||kind==='house'?'skin':kind});scrollTo(0,0)};
   if(food&&rank(p)!==null&&rank(p)>1)better(p).then(a=>{if(n===run)$('#better').innerHTML=`<h2 class="aisle">Better options</h2>${a.length?'<p class="lead">Same type of product, with a better nutrition grade or less processing.</p>'+shelf(a):'<p class="lead">None found in this category.</p>'}`}).catch(()=>{if(n===run)$('#better').innerHTML='<h2 class="aisle">Better options</h2><p class="lead">These could not load. Try again in a minute.</p>'});
 }
