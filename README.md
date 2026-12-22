@@ -35,3 +35,5 @@ Only add references you have opened and checked. The ratings were written with A
 
 ## Style system
 All design values live in `:root` in `index.html`: spacing `--s1` to `--s6` (4 to 32px), type `--t1` to `--t3`, `--body`, `--small`, `--tiny`, corners `--r` and `--r2`, and lines `--cut` and `--dot`. Buttons: `.btn` is the main action, `.quiet` the second choice, `.back` goes back, `.dark` is search and stop, `.wide` fills the row.
+
+Score colors come from one function, `color` in `engine.js`: 90+ `great`, 75+ `good`, 50+ `fair`, 25+ `poor`, below that `low`. Motion is off for people who ask their device for less of it.

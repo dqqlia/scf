@@ -2,6 +2,14 @@
 // Uses the helpers in app.js and the engine in engine.js.
 const chip=s=>{const r=Engine.risk(s);return `<span class="n ${r?r[1]:'none'}" aria-label="${r?s+' out of 100':'Not rated'}">${r?s:'?'}</span>`};
 const total=v=>`<span class="n ${Engine.band(v)[1]}">${v}</span>`; // a whole product, in its own colors
+// Where a score sits between 0 and 100.
+const meter=v=>`<div class="meter" aria-hidden="true"><i style="left:${v}%"></i><div><b class="low"></b><b class="poor"></b><b class="fair"></b><b class="good"></b><b class="great"></b></div><p><span>0</span><span>Higher is safer</span><span>100</span></p></div>`;
+// How many ingredients fall in each group.
+function mix(r){
+  const n={great:0,fair:0,low:0,none:0};for(const x of r.rows){const v=x.entry?x.score:null;n[v==null?'none':v>=75?'great':v>=50?'fair':'low']++}
+  const L=[['great','score 75 or more'],['fair','50 to 74'],['low','under 50'],['none','not rated']].filter(([k])=>n[k]);
+  return `<div class="mix" aria-hidden="true">${L.map(([k])=>`<i class="${k}" style="flex:${n[k]}"></i>`).join('')}</div><ul class="key">${L.map(([k,l])=>`<li><i class="${k}"></i><b>${n[k]}</b> ${l}</li>`).join('')}</ul>`;
+}
 const EV={strong:'Strong: well studied in people',moderate:'Moderate: some good studies or safety reviews',limited:'Limited: few studies'};
 const CLAIM={proven:'Proven',likely:'Likely',limited:'Limited evidence',theory:'Theoretical',none:'Not a known concern'};
 const claim=c=>c?`<b>${CLAIM[c[0]]}.</b> ${esc(c[1])}`:'<b>Nothing noted.</b> Our notes have no specific concern here. That is not proof of zero risk.';
@@ -19,7 +27,7 @@ function showIng(id){
   const e=Engine.get(id);if(!e)return;run++;inside(true);say('');
   const main=e.l??e.f,r=Engine.risk(main),rows=[['Left on skin',e.l],['Washed off',e.r],['Eaten',e.f]].filter(x=>x[1]!=null);
   $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>${esc(e.n)}</h2><p class="meta">${esc(e.cls)}</p>${backBtn()}
-  <div class="score ${r[1]}"><strong>${main}</strong><span${r[0].length>6?' class="long"':''}>${r[0]} risk</span></div>
+  <div class="score ${r[1]}"><strong>${main}</strong><span${r[0].length>6?' class="long"':''}>${r[0]} risk</span></div>${meter(main)}
   <dl class="facts">${rows.map(([l,v])=>`<div><dt>${l}</dt><span class="dots"></span><dd>${v}, ${Engine.risk(v)[0].toLowerCase()} risk</dd></div>`).join('')}</dl><p class="meta">Out of 100, and higher is safer. The big number is for ${e.l!=null?'products left on skin':'eating it'}.</p>
   <h3>What it does</h3><p>${esc(e.w)}</p>${e.b?`<p><b>Benefit:</b> ${esc(e.b)}</p>`:''}
   <h3>Possible side effects</h3><p>${esc(e.se)}</p>
@@ -127,8 +135,8 @@ async function showCompare(){
 // ---------- how it works ----------
 function showHow(){
   run++;inside(true);say('');
-  const B=[['90 to 100','Excellent'],['75 to 89','Good'],['50 to 74','Moderate concerns'],['25 to 49','Poor'],['0 to 24','Very concerning']];
-  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>How scoring works</h2><dl class="facts">${B.map(([a,b])=>`<div><dt>${a}</dt><span class="dots"></span><dd>${b}</dd></div>`).join('')}</dl>
+  const B=[['90 to 100','Excellent','great'],['75 to 89','Good','good'],['50 to 74','Moderate concerns','fair'],['25 to 49','Poor','poor'],['0 to 24','Very concerning','low']];
+  $('#view').innerHTML=`<div class="receipt"><p class="shop">SCF</p><h2>How scoring works</h2><dl class="facts">${B.map(([a,b,c])=>`<div><dt><i class="dot ${c}"></i>${a}</dt><span class="dots"></span><dd>${b}</dd></div>`).join('')}</dl>
   <h3>Skin, hair and household</h3><p>Every product starts at 100. Each ingredient with a concern takes points off. It takes off more when:</p><ul><li>its own score is low</li><li>it is high on the list, so there is probably more of it</li><li>it stays on skin instead of being washed off</li></ul><p>Known strong allergens count even in tiny amounts, and one very low ingredient limits the whole score.</p>
   <h3>Food and drinks</h3><p>Nutrition grade gives up to 60 points, processing up to 25, and ingredients up to 15. Processed meat and alcohol never go above 49. If the nutrition grade is missing, we score ingredients only and stop at 74.</p>
   <h3>Supplements</h3><p>Scored on ingredients only, and never above 74, because we can't check the dose or your medicines.</p>

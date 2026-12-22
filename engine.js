@@ -68,8 +68,10 @@ function fromTree(list){
     out.push({text:/^e\d/.test(name)?(x.text||name):name,entry:e||null,pct:x.percent??x.percent_estimate??null,est:x.percent==null,low:false})}}};
   walk(list);const seen=new Set();return out.filter(x=>{const k=x.entry?.id||norm(x.text);return !seen.has(k)&&seen.add(k)});
 }
-const risk=s=>s==null?null:s>=85?['Low','great']:s>=65?['Mild','good']:s>=40?['Moderate','fair']:s>=20?['High','low']:['Very high','low'];
-const band=v=>v>=90?['Excellent','great']:v>=75?['Good','great']:v>=50?['Moderate concerns','good']:v>=25?['Poor','fair']:['Very concerning','low'];
+// One color scale for every number out of 100, so similar scores always look alike.
+const color=v=>v>=90?'great':v>=75?'good':v>=50?'fair':v>=25?'poor':'low';
+const risk=s=>s==null?null:[s>=85?'Low':s>=65?'Mild':s>=40?'Moderate':s>=20?'High':'Very high',color(s)];
+const band=v=>[v>=90?'Excellent':v>=75?'Good':v>=50?'Moderate concerns':v>=25?'Poor':'Very concerning',color(v)];
 // Which score fits: left on skin, washed off, or eaten.
 const pick=(e,ctx)=>e?(ctx==='eat'?e.f:ctx==='rinse'?e.r:e.l):null;
 // Ingredients that are never used above about 1%, so everything listed after them is small too.
