@@ -1,6 +1,5 @@
 // Routine, formula changes, report cards, data labels and privacy. All of it stays on this device.
 const KEYS=['kind','avoid','recent','saved','country','labels','cmp','routine','prefs','checked'];
-const REPO='https://github.com/dqqlia/scf';
 let routine=load('routine',[]),prefs=load('prefs',{});
 const day=t=>t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
 const receipt=(h,b)=>`<div class="receipt"><p class="shop">SCF</p><h2>${h}</h2>${b}</div>`;
@@ -50,7 +49,7 @@ function about(p){
   const [l,t]=Logic.origin(p),f=facts(p),open=!p.source&&!p.mine;
   return `<h3>About this information</h3><p><span class="badge">${l}</span>${ingredients(p)?'':'<span class="badge">Incomplete</span>'}</p><p>${t}</p><dl class="facts"><div><dt>Complete</dt><span class="dots"></span><dd>${f.have} of ${f.L.length}</dd></div>${p.last_modified_t?`<div><dt>Last edited</dt><span class="dots"></span><dd>${day(p.last_modified_t*1000)}</dd></div>`:p.source?.d?`<div><dt>Label date</dt><span class="dots"></span><dd>${esc(p.source.d)}</dd></div>`:''}<div><dt>Loaded by SCF</dt><span class="dots"></span><dd>${day(Date.now())}</dd></div></dl>${f.miss.length?`<p class="meta">Missing: ${esc(Logic.list(f.miss))}.</p>`:''}
   ${p.mine?'':`<div id="versions"><button class="btn quiet wide" id="vers">Check for other versions</button></div>`}
-  <p class="meta">Something wrong? ${open?`${link(`${HOST[p.kind]}/product/${encodeURIComponent(p.code)}`,'Fix it in the open database')} or `:''}${link(`${REPO}/issues/new?${new URLSearchParams({title:'Problem: '+title(p),body:`Product: ${title(p)}\nCode: ${p.code}\n\nWhat is wrong?\n`})}`,'report it')}. Reports are public, so leave out personal details.</p>`;
+${open?`<p class="meta">Something wrong? ${link(`${HOST[p.kind]}/product/${encodeURIComponent(p.code)}`,'Fix it in the open database')}. Edits there are public.</p>`:''}`;
 }
 // Same name does not mean same recipe.
 async function versions(p,n){

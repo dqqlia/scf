@@ -1,6 +1,6 @@
 // Weekly check: do the reference links and the free databases still answer? Writes a short report.
 const fs=require('fs'),path=require('path'),db=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/ingredients.json'))),L=require('../logic.js');
-const wait=ms=>new Promise(r=>setTimeout(r,ms)),head={'user-agent':'SCF link check (github.com/dqqlia/scf)'};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),head={'user-agent':'SCF link check'};
 const get=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:head,signal:AbortSignal.timeout(25000)});if(r.status<500&&r.status!==429)return r.status}catch{}await wait(4000)}return 0};
 (async()=>{
   const out=['# SCF health check','','## Databases'],API={'Food':'https://world.openfoodfacts.org/api/v2/product/3017620422003.json?fields=code','Food search':'https://search.openfoodfacts.org/search?q=granola&page_size=1','Beauty':'https://world.openbeautyfacts.org/api/v2/product/8001090662231.json?fields=code','FDA labels':'https://api.fda.gov/drug/label.json?limit=1','NIH labels':'https://api.ods.od.nih.gov/dsld/v9/search-filter?q=zinc&size=1','PubMed':'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=16185284&retmode=json'};
