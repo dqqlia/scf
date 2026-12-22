@@ -125,7 +125,7 @@ function wireData(){
       if(Array.isArray(o.avoid))store('avoid',o.avoid.filter(x=>typeof x==='string').slice(0,200));if(typeof o.country==='string')store('country',o.country);if(o.prefs)store('prefs',{ff:!!o.prefs.ff});location.reload()}
     catch{toast('That is not an SCF backup file.')}
   };
-  let sure=false;$('#wipe').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to delete everything';e.target.classList.add('dark');return}for(const k of KEYS)localStorage.removeItem('scf.'+k);location.reload()};
+  let sure=false;$('#wipe').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to delete everything';e.target.classList.add('dark');return}for(const k of KEYS)localStorage.removeItem('scf.'+k);localStorage.removeItem('scf.welcomed');location.reload()};
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-rr],[data-go]');if(!t)return;

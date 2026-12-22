@@ -26,10 +26,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 [hidden]{display:none!important}
 .in,main,footer{max-width:980px;margin:auto;padding:0 16px}
 main{padding:0}
-h1{width:max-content;margin:0 auto;padding-top:30px;position:relative;line-height:1}
-h1::before,h1::after{content:"";position:absolute;top:0;width:4px;height:32px;background:repeating-linear-gradient(#e9e2cc 0 5px,#6d8d80 5px 8px)}
-h1::before{left:34px}h1::after{right:34px}
-h1 button{all:unset;cursor:pointer;display:block;padding:5px 28px 11px 24px;background:var(--red);color:var(--cream);border-radius:10px;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 7px #fff8e2,0 7px 0 #07302799;font:900 italic 68px/1 var(--sign);letter-spacing:.01em}
+h1,.hang{width:max-content;margin:0 auto;padding-top:30px;position:relative;line-height:1}
+h1::before,h1::after,.hang::before,.hang::after{content:"";position:absolute;top:0;width:4px;height:32px;background:repeating-linear-gradient(#e9e2cc 0 5px,#6d8d80 5px 8px)}
+h1::before,.hang::before{left:34px}h1::after,.hang::after{right:34px}
+h1 button{all:unset;cursor:pointer}.hang{font-size:inherit}h1 button,.hang b{display:block;padding:5px 28px 11px 24px;background:var(--red);color:var(--cream);border-radius:10px;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 7px #fff8e2,0 7px 0 #07302799;font:900 italic 68px/1 var(--sign);letter-spacing:.01em}
 h1 button:focus-visible{outline:3px solid var(--tag);outline-offset:3px}
 .inside h1{padding-top:16px}.inside h1 button{font-size:40px;padding:4px 20px 9px 17px}.inside h1::before,.inside h1::after{height:18px}
 form{display:flex;gap:8px}
@@ -191,9 +191,59 @@ nav [aria-current]{color:var(--tag)}
 /* Big screens: the receipt on one side, better options on the other. */
 @media(min-width:1000px){.in,main,footer{max-width:1080px}#view:has(>#better:not(:empty)){display:grid;grid-template-columns:460px minmax(0,1fr);gap:var(--s6);align-items:start}#view:has(>#better:not(:empty))>.receipt{width:100%;margin-left:0}#better .shelves{grid-template-columns:repeat(3,1fr)}#better .aisle{margin-top:var(--s4)}#better .tools{grid-template-columns:1fr 1fr}}
 @media print{body{background:#fff;padding:0}header,nav,footer,#toast,.acts,.back,#status{display:none!important}.receipt{clip-path:none;margin:0 auto;max-width:640px;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Welcome screen, first visit only. Same wall, sign, shelf and buttons as the shop. */
+html:has(#welcome[open]){overflow:hidden}
+#welcome{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0 var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));border:0;overflow:auto;color:var(--board);background-color:var(--wall);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:100% 28px,72px 56px,72px 56px;background-position:0 0,0 0,36px 28px;background-repeat:repeat;outline:0;text-align:center}
+#welcome[open]{display:flex;flex-direction:column}#welcome::backdrop{background:none}
+#welcome .skip{position:absolute;top:calc(var(--s3) + env(safe-area-inset-top));right:var(--s4);color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream);background:var(--wall)}#welcome .skip:hover{background:var(--grout)}
+.meet{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--s5);width:100%;max-width:440px;margin:auto;padding-top:var(--s5)}
+.meet figure{margin:0 calc(-1*var(--s4))}
+.meet svg{display:block;width:min(100%,360px,44vh);margin:0 auto -1px;filter:drop-shadow(0 6px 5px #0003)}
+.meet .lip{padding:15px var(--s2) 14px;font:800 18px/1.35 var(--sign);color:var(--ink)}.meet .lip{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:0 var(--s5)}
+.meet h2{margin:0 0 var(--s2);font:900 italic clamp(36px,11vw,48px)/.98 var(--sign);color:var(--cream);text-wrap:balance}
+.meet p{margin:0 auto var(--s5);max-width:34ch;text-wrap:balance}
+.meet .btn{width:100%;max-width:340px;min-height:56px;font-size:19px;box-shadow:0 3px 0 #07302799}.meet .btn i{display:inline-block;font-style:normal;margin-left:6px;transition:transform .16s}
+@media(hover:hover){.meet .btn:hover i{transform:translateX(4px)}}
+@media(min-width:900px),(max-height:520px) and (min-width:600px){.meet{flex-direction:row;align-items:center;gap:56px;max-width:980px}.meet figure,.meet>div{flex:1;margin:0}.meet>div{text-align:left}.meet p{margin-left:0}.meet figure{order:2}.meet svg{width:min(100%,430px,58vh)}.meet .lip{border-radius:var(--r)}}
+@media(min-width:700px) and (min-height:900px) and (max-width:899px){.meet{max-width:560px}.meet svg{width:440px}.meet h2{font-size:60px}.meet p{font-size:20px}}
+@media(max-height:700px){.hang{padding-top:16px}.hang b{font-size:44px;padding:4px 20px 9px 17px}.hang::before,.hang::after{height:18px}.meet{gap:var(--s4);padding-top:var(--s3)}.meet svg{width:min(100%,32vh)}.meet .lip{padding:12px 0 10px}.meet p{margin-bottom:var(--s4)}#welcome{padding-bottom:var(--s4)}}
+@media(min-width:900px){.meet svg{width:min(100%,430px,56vh)}.meet h2{font-size:64px}.meet p{font-size:20px}}
+
+@media(max-height:520px){.hang{display:none}.meet{padding-top:var(--s3)}.meet svg{width:min(100%,56vh)}}
+@media(max-width:340px) and (max-height:700px){.meet svg{width:29vh}}
+@media(prefers-reduced-motion:no-preference){
+.meet .in1{animation:arrive .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*60ms + .1s)}
+.meet h2,.meet p,.meet .btn{animation:rise .45s ease-out .35s both}.meet p{animation-delay:.45s}.meet .btn{animation-delay:.55s}
+#welcome{transition:opacity .38s ease}.meet{transition:transform .38s ease,opacity .25s ease}
+#welcome.bye{opacity:0}.bye .meet{transform:translateY(-22px);opacity:0}}
+@keyframes arrive{from{transform:translateY(-26px);opacity:0}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+@media print{#welcome{display:none!important}}
 </style>
 </head>
 <body>
+<dialog id="welcome" aria-labelledby="hello" tabindex="-1">
+<div class="hang" aria-hidden="true"><b>SCF</b></div><button class="btn skip" data-enter="now">Skip</button>
+<div class="meet"><figure><svg viewBox="24 2 312 290" aria-hidden="true"><path d="M58 172C64 10 296 10 302 172" fill="none" stroke="#a39874" stroke-width="9" stroke-linecap="round"/><clipPath id="rim"><path d="M0-40h360v220H0z"/></clipPath><g clip-path="url(#rim)"><g id="goods"></g></g><path d="M44 186h272l-24 106H68z" fill="#c8372b"/><path d="M44 186h272l-3 12H47z" fill="#0002"/><path d="M34 170h292a5 5 0 015 5v13a5 5 0 01-5 5H34a5 5 0 01-5-5v-13a5 5 0 015-5z" fill="#a92c21"/><path d="M92 212l5 60M127 212l3 60M162 212l1 60M198 212l-1 60M233 212l-3 60M268 212l-5 60" stroke="#f6efdc" stroke-width="10" stroke-linecap="round"/></svg><figcaption class="lip"><span>Food</span><span>Supplements</span><span>Skincare</span><span>Makeup</span><span>Hair &amp; body</span><span>Household</span></figcaption></figure>
+<div><h2 id="hello">A better way to shop smarter.</h2><p>Explore everyday products, discover ingredients, and find what works for you.</p><button class="btn" data-enter>Explore the site <i aria-hidden="true">→</i></button></div></div>
+</dialog>
+<script>
+// Runs before the shop is drawn, so the home page never flashes first. Shared product links skip the welcome.
+(()=>{
+  const w=document.getElementById('welcome'),K='scf.welcomed';let seen=false;
+  for(const s of ['localStorage','sessionStorage'])try{seen=seen||!!window[s].getItem(K)}catch{}
+  if(seen||!w.showModal||/[?&]p=/.test(location.search)){w.remove();return}
+  w.showModal();w.focus({preventScroll:true});
+  const leave=now=>{
+    if(w.classList.contains('bye'))return;w.classList.add('bye');
+    for(const s of ['localStorage','sessionStorage'])try{window[s].setItem(K,'1')}catch{}
+    const done=()=>{w.close();w.remove();document.getElementById('home')?.focus({preventScroll:true});document.activeElement?.blur()};
+    now||matchMedia('(prefers-reduced-motion:reduce)').matches?done():setTimeout(done,390);
+  };
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)leave(b.dataset.enter==='now')});
+  w.addEventListener('cancel',e=>{e.preventDefault();leave(true)});
+})();
+</script>
 <header><div class="in">
   <h1><button id="home">SCF</button></h1>
   <form id="form" role="search"><input id="q" type="search" placeholder="Product or barcode" aria-label="Product name or barcode number"><button class="btn dark">Search</button></form>
@@ -203,12 +253,12 @@ nav [aria-current]{color:var(--tag)}
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="labelFile" accept="image/*" hidden>
 <main><div id="reader"></div><div id="cam"><button class="btn" id="flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg><span>Flash on</span></button><button class="btn quiet" id="lens" hidden>Switch camera</button><button class="btn dark" id="stop" aria-label="Stop camera" hidden>Stop</button></div><div id="status" role="status"></div><div id="view"></div></main>
 <footer>Product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a> and <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener">Open Products Facts</a>, written by volunteers under the Open Database License. Some lists come from <a href="https://open.fda.gov" target="_blank" rel="noopener">FDA</a> and <a href="https://dsld.od.nih.gov" target="_blank" rel="noopener">NIH</a> labels. It can be wrong or old, so check the package, especially for allergies. This app gives general information, not medical advice. It can't tell you if a product causes or prevents cancer.</footer>
-<script src="engine.js?v14"></script>
-<script src="app.js?v14"></script>
-<script src="lists.js?v14"></script>
-<script src="swaps.js?v14"></script>
-<script src="logic.js?v14"></script>
-<script src="extras.js?v14"></script>
-<script src="screens.js?v14"></script>
+<script src="engine.js?v15"></script>
+<script src="app.js?v15"></script>
+<script src="lists.js?v15"></script>
+<script src="swaps.js?v15"></script>
+<script src="logic.js?v15"></script>
+<script src="extras.js?v15"></script>
+<script src="screens.js?v15"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const HOST={food:'https://world.openfoodfacts.org',beauty:'https://world.openbea
 const base=k=>k==='house'?'house':['skin','beauty','makeup'].includes(k)?'beauty':'food';
 const isSupp=p=>!!p.supp||(p.categories_tags||[]).includes('en:dietary-supplements');
 const FIELDS='code,product_name,product_name_en,brands,image_front_small_url,quantity,nutriscore_grade,nova_group,additives_tags,nutrient_levels,nutriments,ingredients_text,ingredients_text_en,allergens_tags,categories_tags,labels_tags,last_modified_t,data_sources_tags';
-const ready=fetch('data/ingredients.json?v14').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
+const ready=fetch('data/ingredients.json?v15').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
 
 // The newer search uses other field names; turn its results into the usual shape.
 const SFIELDS=FIELDS+',categories,labels,additives';
@@ -196,8 +196,8 @@ const shelf=a=>`<div class="shelves">${a.map(p=>item(p)).join('')}</div>`;
 const lab=(x,y,t,c='#fff',z=13)=>t.split('|').map((l,i)=>`<text x="${x}" y="${y+i*z}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-size="${z}" fill="${c}">${l}</text>`).join('');
 const pill=(c,cap,t,ink)=>`<path d="M22 56q0-10 10-10h36q10 0 10 10v82q0 12-12 12H34q-12 0-12-12z" fill="${c}"/><rect x="26" y="22" width="48" height="24" rx="4" fill="${cap}"/><path d="M34 25v18M42 25v18M50 25v18M58 25v18M66 25v18" stroke="#0003" stroke-width="2"/><path d="M22 74h56v48H22z" fill="#fffdf6"/>${lab(50,105,t,ink,20)}`;
 const DRAW={
- food:[['Granola',`<path d="M16 18h60v142H16z" fill="#e4572e"/><path d="M76 18l12-8v142l-12 8z" fill="#a93a19"/><path d="M16 18l12-8h60l-12 8z" fill="#f58a63"/><path d="M16 30h60v34H16z" fill="#fff1cf"/>${lab(46,53,'OATY','#a93a19',22)}<path d="M20 104h52q-3 32-26 32t-26-32z" fill="#2d5da8"/><path d="M22 104q6-14 14-8 8-12 16-2 12-6 18 10z" fill="#d79b45"/><circle cx="36" cy="99" r="4" fill="#5a2a72"/><circle cx="55" cy="98" r="4" fill="#c92b3a"/><path d="M58 92l16-22" stroke="#d8dde0" stroke-width="4" stroke-linecap="round"/>`],
- ['Milk',`<path d="M22 52h40v98H22z" fill="#f8fbff"/><path d="M62 52l18-8v98l-18 8z" fill="#c4d4e6"/><path d="M22 52l8-30h40l-8 30z" fill="#3f8fd2"/><path d="M62 52l8-30 10 22z" fill="#2a6ca6"/><path d="M30 10h40v14H30z" fill="#2a6ca6"/><path d="M22 96q10-9 20 0t20 0v54H22z" fill="#3f8fd2"/>${lab(42,82,'MOO','#1f5688',22)}<path d="M62 96l18-10v56l-18 8z" fill="#2a6ca6"/>`],
+ food:[['Granola',`<path d="M16 18h60v152H16z" fill="#e4572e"/><path d="M76 18l12-8v152l-12 8z" fill="#a93a19"/><path d="M16 18l12-8h60l-12 8z" fill="#f58a63"/><path d="M16 30h60v34H16z" fill="#fff1cf"/>${lab(46,53,'OATY','#a93a19',22)}<path d="M20 104h52q-3 32-26 32t-26-32z" fill="#2d5da8"/><path d="M22 104q6-14 14-8 8-12 16-2 12-6 18 10z" fill="#d79b45"/><circle cx="36" cy="99" r="4" fill="#5a2a72"/><circle cx="55" cy="98" r="4" fill="#c92b3a"/><path d="M58 92l16-22" stroke="#d8dde0" stroke-width="4" stroke-linecap="round"/>`],
+ ['Milk',`<path d="M22 52h40v98H22z" fill="#f8fbff"/><path d="M62 52l18-8v98l-18 8z" fill="#c4d4e6"/><path d="M22 52l8-30h40l-8 30z" fill="#3f8fd2"/><path d="M62 52l8-30 10 22z" fill="#2a6ca6"/><path d="M30 10h40v15H30z" fill="#2a6ca6"/><path d="M22 96q10-9 20 0t20 0v54H22z" fill="#3f8fd2"/>${lab(42,82,'MOO','#1f5688',22)}<path d="M62 96l18-10v56l-18 8z" fill="#2a6ca6"/>`],
  ['Peanut butter',`<path d="M20 50q-6 6-6 16v72q0 12 12 12h48q12 0 12-12V66q0-10-6-16z" fill="#c07a33"/><path d="M22 58q-4 4-4 12v20" stroke="#e8b271" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="18" y="26" width="64" height="24" rx="4" fill="#d9281e"/><path d="M26 28v20M34 28v20M42 28v20M50 28v20M58 28v20M66 28v20M74 28v20" stroke="#a81a12" stroke-width="2"/><path d="M14 78h72v46H14z" fill="#fff1cf"/>${lab(50,100,'NUTTY|SPREAD','#7a4315',17)}`],
  ['Orange juice',`<path d="M40 24h20v16q0 8 9 16 9 9 9 20v62q0 12-12 12H34q-12 0-12-12V76q0-11 9-20 9-8 9-16z" fill="#ff9a1f"/><rect x="37" y="8" width="26" height="17" rx="3" fill="#17713f"/><path d="M22 84h56v44H22z" fill="#fff8e2"/><circle cx="50" cy="106" r="17" fill="#f47a1f"/><circle cx="50" cy="106" r="13" fill="#ffe7bd"/><path d="M50 106V94M50 106l10-6M50 106l10 6M50 106v12M50 106l-10 6M50 106l-10-6" stroke="#f47a1f" stroke-width="3"/><path d="M30 70q2-8 8-13" stroke="#ffd08a" stroke-width="4" fill="none" stroke-linecap="round"/>`],
  ['Baked beans',`<path d="M16 48v92q0 10 34 10t34-10V48z" fill="#1f7f86"/><ellipse cx="50" cy="48" rx="34" ry="10" fill="#d9dfe0"/><ellipse cx="50" cy="48" rx="27" ry="7" fill="#aeb8ba"/><path d="M50 46q12-6 16 1" stroke="#7d888a" stroke-width="3" fill="none"/><path d="M16 74q34 12 68 0v46q-34 12-68 0z" fill="#ffd42e"/>${lab(50,104,'BEANS','#a81a12',23)}<path d="M23 60v10M23 128v12" stroke="#7cc5ca" stroke-width="4" stroke-linecap="round"/>`],
@@ -227,9 +227,12 @@ const DRAW={
  house:[['Laundry detergent',`<path d="M14 60h50q22 0 22 24v54q0 12-12 12H26q-12 0-12-12z" fill="#e4572e"/><path d="M62 74q12 0 12 14v22q0 8-6 8t-6-8z" fill="#0d4a3d"/><rect x="20" y="34" width="34" height="26" rx="4" fill="#2d5da8"/><path d="M14 84h42v42H14z" fill="#fff1cf"/>${lab(35,111,'WASH','#a93a19',19)}`],
  ['Dish soap',`<path d="M30 62q0-10 8-14h24q8 4 8 14v76q0 12-12 12H42q-12 0-12-12z" fill="#7aa65a"/><path d="M42 24h16v24H42z" fill="#fff8e2"/><path d="M46 12h8v12h-8z" fill="#d9281e"/><path d="M30 80h40v40H30z" fill="#fff8e2"/>${lab(50,96,'LIME|DISH','#47692e',17)}`],
  ['Bleach',`<path d="M20 62q0-14 14-14h32q14 0 14 14v76q0 12-12 12H32q-12 0-12-12z" fill="#f8fbff"/><rect x="38" y="24" width="24" height="24" rx="3" fill="#2a6ca6"/><path d="M20 78h60v44H20z" fill="#2a6ca6"/>${lab(50,107,'BLEACH','#fff',20)}`],
- ['Spray cleaner',`<path d="M32 76q0-10 8-14V48h20v14q8 4 8 14v62q0 12-12 12H44q-12 0-12-12z" fill="#3f8fd2"/><path d="M38 48V26h34v10H60v12z" fill="#d9281e"/><path d="M38 30H24v7h14z" fill="#26221e"/><path d="M62 38l8 16" stroke="#26221e" stroke-width="5" stroke-linecap="round"/><path d="M32 88h36v36H32z" fill="#fffdf6"/>${lab(50,111,'SHINE','#1f5688',15)}`],
- ['Dishwasher tablets',`<path d="M14 56h72v94H14z" fill="#5a2a72"/><path d="M14 56h72v14H14z" fill="#7b5aa3"/><path d="M14 82h72v32H14z" fill="#ffd42e"/>${lab(50,105,'TABS','#54266b',24)}<rect x="24" y="122" width="22" height="18" rx="3" fill="#fff"/><rect x="24" y="122" width="22" height="7" fill="#3f8fd2"/><rect x="54" y="122" width="22" height="18" rx="3" fill="#fff"/><rect x="54" y="122" width="22" height="7" fill="#3f8fd2"/>`],
+ ['Spray cleaner',`<path d="M32 76q0-10 8-14V48h20v15q8 4 8 14v62q0 12-12 12H44q-12 0-12-12z" fill="#3f8fd2"/><path d="M38 48V26h34v10H60v12z" fill="#d9281e"/><path d="M38 30H24v7h14z" fill="#26221e"/><path d="M62 38l8 16" stroke="#26221e" stroke-width="5" stroke-linecap="round"/><path d="M32 88h36v36H32z" fill="#fffdf6"/>${lab(50,111,'SHINE','#1f5688',15)}`],
+ ['Dishwasher tablets',`<path d="M14 56h72v94H14z" fill="#5a2a72"/><path d="M14 56h72v15H14z" fill="#7b5aa3"/><path d="M14 82h72v32H14z" fill="#ffd42e"/>${lab(50,105,'TABS','#54266b',24)}<rect x="24" y="122" width="22" height="18" rx="3" fill="#fff"/><rect x="24" y="122" width="22" height="7" fill="#3f8fd2"/><rect x="54" y="122" width="22" height="18" rx="3" fill="#fff"/><rect x="54" y="122" width="22" height="7" fill="#3f8fd2"/>`],
  ['Fabric softener',`<path d="M26 56q0-10 12-10h24q12 0 12 10v82q0 12-12 12H38q-12 0-12-12z" fill="#e79ab4"/><rect x="34" y="20" width="32" height="26" rx="4" fill="#fff8e2"/><path d="M26 78h48v42H26z" fill="#fdf4f7"/>${lab(50,95,'SOFT|WASH','#7d1f43',18)}`]]};
+// The welcome basket is filled with the shop's own drawings: [shelf, which one, x, y, size]. Back row first.
+const BASKET=[['beauty',4,34,26,1.04],['food',1,86,14,1.08],['food',3,156,18,1.06],['house',3,218,28,1.04],['supps',0,28,92,.72],['skin',3,80,104,.78],['makeup',1,130,88,.86],['skin',1,190,60,.78]];
+if($('#goods'))$('#goods').innerHTML=BASKET.map(([k,n,x,y,z],i)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="in1" style="--i:${i}">${DRAW[k][n][1]}</g></g>`).join('');
 const tryShelf=()=>`<div class="shelves try">${DRAW[kind].map(([t,d])=>`<button class="goods" data-try="${t}"><svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${d}</svg><span class="lip"><span class="tag">${t}</span></span></button>`).join('')}</div>`;
 // A real barcode for the bottom of the receipt.
 function bars(code){
@@ -318,7 +321,7 @@ function showSettings(){
 }
 
 // ---------- barcode reader, loaded only when needed ----------
-const VERSION='v14';
+const VERSION='v15';
 let reader,busy=false,zx;
 const FORMATS=['EAN13','EAN8','UPCA','UPCE'];
 // Short UPC codes are squeezed. The databases use the full number.
