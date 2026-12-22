@@ -9,7 +9,7 @@ const HOST={food:'https://world.openfoodfacts.org',beauty:'https://world.openbea
 const base=k=>k==='house'?'house':['skin','beauty','makeup'].includes(k)?'beauty':'food';
 const isSupp=p=>!!p.supp||(p.categories_tags||[]).includes('en:dietary-supplements');
 const FIELDS='code,product_name,product_name_en,brands,image_front_small_url,quantity,nutriscore_grade,nova_group,additives_tags,nutrient_levels,nutriments,ingredients_text,ingredients_text_en,allergens_tags,categories_tags,labels_tags,last_modified_t,data_sources_tags';
-const ready=fetch('data/ingredients.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
+const ready=fetch('data/ingredients.json?v12').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Engine.use).catch(()=>{});
 
 // The newer search uses other field names; turn its results into the usual shape.
 const SFIELDS=FIELDS+',categories,labels,additives';
@@ -318,17 +318,26 @@ function showSettings(){
 }
 
 // ---------- barcode reader, loaded only when needed ----------
+const VERSION='v12';
 let reader,busy=false,zx;
 const FORMATS=['EAN13','EAN8','UPCA','UPCE'];
 // Short UPC codes are squeezed. The databases use the full number.
 const longCode=(t,f)=>{if(!/UPC-?E/i.test(f)||t.length!==8)return t;const d=t.slice(1,7),e=+d[5];return t[0]+(e<3?d.slice(0,2)+e+'0000'+d.slice(2,5):e===3?d.slice(0,3)+'00000'+d.slice(3,5):e===4?d.slice(0,4)+'00000'+d[4]:d.slice(0,5)+'0000'+e)+t[7]};
-const lib=()=>zx||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='barcode/zxing.js';s.onload=ok;s.onerror=()=>no(Error());document.head.append(s)}).then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>new URL('barcode/'+f,document.baseURI).href},fireImmediately:true})).catch(e=>{zx=null;throw e});
+const lib=()=>zx||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='barcode/zxing.js?'+VERSION;s.onload=ok;s.onerror=()=>no(Error());document.head.append(s)}).then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:f=>new URL('barcode/'+f,document.baseURI).href},fireImmediately:true})).catch(e=>{zx=null;throw e});
 // Reads one picture or video frame. sx, sy, sw, sh is the part to look at; max is the widest size to use.
 const cv=document.createElement('canvas');
-async function decode(src,sx,sy,sw,sh,max){
+// Makes soft edges crisper, for cameras that can't focus up close.
+function sharpen(im,r){
+  const d=im.data,w=im.width,h=im.height,g=new Float32Array(w*h),sum=new Float64Array(w+1);
+  for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  for(let y=0;y<h;y++){const o=y*w;for(let x=0;x<w;x++)sum[x+1]=sum[x]+g[o+x];
+    for(let x=0;x<w;x++){const a=Math.max(0,x-r),b=Math.min(w,x+r+1),v=g[o+x]+3*(g[o+x]-(sum[b]-sum[a])/(b-a)),i=(o+x)*4;d[i]=d[i+1]=d[i+2]=v}}
+  return im;
+}
+async function decode(src,sx,sy,sw,sh,max,soft){
   const z=Math.min(1,max/Math.max(sw,sh));cv.width=Math.round(sw*z);cv.height=Math.round(sh*z);
   const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
-  const r=(await ZXingWASM.readBarcodes(x.getImageData(0,0,cv.width,cv.height),{formats:FORMATS,tryHarder:true,maxNumberOfSymbols:1})).find(b=>b.isValid!==false&&b.text);
+  const px=x.getImageData(0,0,cv.width,cv.height),r=(await ZXingWASM.readBarcodes(soft?sharpen(px,soft):px,{formats:FORMATS,tryHarder:true,maxNumberOfSymbols:1})).find(b=>b.isValid!==false&&b.text);
   return r?longCode(r.text,r.format):null;
 }
 // Flash: only some phones and browsers let a website use the light, so the button shows only when it can work.
@@ -340,7 +349,7 @@ async function findFlash(r){
     await new Promise(ok=>setTimeout(ok,ms));if(reader!==r)return;
     if(camTrack()?.getCapabilities?.().torch){$('#flash').hidden=false;return}
   }
-  say("Point the camera at the barcode. This browser doesn't let websites use the flash. Too dark? Tap Photo and use your camera's flash.");
+  say("Hold the barcode about 10 inches away, then move slowly closer. This browser doesn't let websites use the flash. Too dark? Tap Photo and use your camera's flash.");
 }
 $('#flash').onclick=async()=>{
   const on=$('#flash').getAttribute('aria-pressed')!=='true';
@@ -348,28 +357,41 @@ $('#flash').onclick=async()=>{
   catch{$('#flash').hidden=true;say("The flash didn't turn on. Tap Photo and use your camera's flash.")}
 };
 async function stop(){const r=reader;reader=null;$('#stop').hidden=$('#flash').hidden=true;flashUI(false);r?.stream?.getTracks().forEach(t=>t.stop());$('#reader').textContent=''}
+// iPhones with several back cameras: the combined one can switch lenses to focus up close. The plain one can't.
+const SIZE={width:{ideal:1920},height:{ideal:1080}};
+async function openCamera(me){
+  const get=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...SIZE,...v}});
+  let st=me.stream=await get({facingMode:'environment'});
+  if(/iPhone|iPad/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)){
+    const all=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'),now=st.getVideoTracks()[0].label,best=all.find(d=>/triple/i.test(d.label))||all.find(d=>/dual wide/i.test(d.label));
+    if(best&&best.label!==now&&reader===me){st.getTracks().forEach(t=>t.stop());st=me.stream=await get({deviceId:{exact:best.deviceId}}).catch(()=>get({facingMode:'environment'}))}
+    // Zoom in, so the phone can stay far enough away to focus.
+    const t=st.getVideoTracks()[0],z=t.getCapabilities?.().zoom;if(z?.max>=2)await t.applyConstraints({advanced:[{zoom:2}]}).catch(()=>{});
+  }
+  return st;
+}
 async function scan(){
   if(busy)return;busy=true;inside(true);scrollTo(0,0);await stop();say('Starting camera…');const me=reader={};
   try{
     const ready=lib();ready.catch(()=>{});
-    const stream=me.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    const stream=await openCamera(me);
     if(reader!==me){stream.getTracks().forEach(t=>t.stop());busy=false;return}
     const v=document.createElement('video');v.muted=v.playsInline=v.autoplay=true;v.setAttribute('playsinline','');v.srcObject=stream;$('#reader').replaceChildren(v,document.createElement('i'));$('#stop').hidden=false;
     await v.play();await ready;if(reader!==me){busy=false;return}
-    say('Point the camera at the barcode.');findFlash(me);watchCode(v,me);
-  }catch(e){if(reader===me||!reader){await stop();say(!window.isSecureContext||location.protocol==='file:'?'The camera only works on the online version. Type the barcode number, or use Barcode photo.':e.name==='NotAllowedError'?'SCF needs the camera. Allow it in your browser settings, or type the barcode number.':"The camera didn't start. Try again, or type the barcode number.")}}
+    say('Hold the barcode about 10 inches away, then move slowly closer.');findFlash(me);watchCode(v,me);
+  }catch(e){if(reader===me||!reader){await stop();say((!window.isSecureContext||location.protocol==='file:'?'The camera only works on the online version. Type the barcode number, or use Barcode photo.':e.name==='NotAllowedError'?'SCF needs the camera. Allow it in your browser settings, or type the barcode number.':"The camera didn't start. Try again, or type the barcode number.")+` Details: ${VERSION}, ${e.name||'error'} ${String(e.message||'reader did not load').slice(0,90)}`)}}
   busy=false;
 }
 // Looks at the part of the video you can see until the same code is read twice.
 async function watchCode(v,me){
-  let last='',n=0;const t0=Date.now();let tip=false;
+  let last='',n=0,err='';const t0=Date.now();let tip=false;
   while(reader===me){
     let t=null;const w=v.videoWidth,h=v.videoHeight;
-    if(w&&v.readyState>1){const k=Math.min(w/4,h/3),sw=k*4,sh=k*3;try{t=await decode(v,(w-sw)/2,(h-sh)/2,sw,sh,n++%2?800:1280)}catch{}}
+    if(w&&v.readyState>1){const k=Math.min(w/4,h/3),sw=k*4,sh=k*3;const m=n++%4;try{t=await decode(v,(w-sw)/2,(h-sh)/2,sw,sh,m%2?800:1280,[0,0,8,5][m])}catch(e){err=e.name+' '+String(e.message).slice(0,60)}}
     if(reader!==me)return;
     if(t&&t===last){navigator.vibrate?.(60);await stop();return open_(t,base(kind))}
     if(t)last=t;
-    if(!tip&&Date.now()-t0>9000){tip=true;say('Still looking. Hold the barcode about 6 inches away and keep it flat, or tap Photo.')}
+    if(!tip&&Date.now()-t0>9000){tip=true;const k=v.srcObject?.getVideoTracks()[0],q=k?.getSettings?.()||{};say(`Still looking. Move the phone back until the lines look sharp. Or tap Photo, then Take Photo. Details: ${VERSION}, ${k?.label||'camera'}, ${w}x${h}, zoom ${q.zoom||'none'}, ${n} tries${err?', '+err:''}`)}
     await new Promise(ok=>setTimeout(ok,t?30:90));
   }
 }
@@ -377,7 +399,7 @@ $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||busy)return;busy=true;await stop();say('Reading barcode…');
   try{
     await lib();const im=await createImageBitmap(f),w=im.width,h=im.height;let t=null;
-    for(const m of [1600,900,2600])if(t=await decode(im,0,0,w,h,m))break;
+    for(const [m,q] of [[1600,0],[900,0],[2600,0],[1280,8],[800,5]])if(t=await decode(im,0,0,w,h,m,q))break;
     // A small barcode in a big photo: look closer, piece by piece.
     for(let i=0;i<9&&!t;i++)t=await decode(im,w*(i%3)/4,h*Math.floor(i/3)/4,w/2,h/2,1600);
     if(!t)throw Error();open_(t,base(kind));
