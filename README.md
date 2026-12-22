@@ -3,3 +3,30 @@
 Search or scan food and beauty products to see what is in them.
 
 Product data comes from [Open Food Facts](https://world.openfoodfacts.org) and [Open Beauty Facts](https://world.openbeautyfacts.org) (Open Database License). Barcode reading uses html5-qrcode (Apache 2.0). SCF gives general information, not medical advice.
+
+## How it is built
+
+- `index.html`: the page and its styles
+- `app.js`: product search, scanner and product receipt
+- `engine.js`: reads an ingredient list, looks up each item and works out the score (no page code, so it can be reused)
+- `screens.js`: ingredient guide, ingredient page, label check, comparison and scoring guide
+- `data/ingredients.json`: the ingredient database
+- `ocr/`: Tesseract.js, which reads label photos on the device
+
+No API keys are needed. Live data comes from Open Food Facts, Open Beauty Facts, Open Products Facts, PubMed and PubChem.
+
+### Adding an ingredient
+
+Add an object to `items` in `data/ingredients.json`:
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `n`, `aka` | id, name, other names (INCI, E numbers, CI numbers) |
+| `l`, `r`, `f` | score out of 100 when left on skin, rinsed off, or eaten (`null` if not rated) |
+| `w`, `b`, `se`, `sk`, `d`, `rule` | what it does, benefit, side effects, irritation, daily use, rules |
+| `h`, `c` | hormone and cancer notes: `[level, text]`, level is `proven`, `likely`, `limited`, `theory` or `none` |
+| `co` | pore-clogging rating from 0 to 5 |
+| `act` | 1 if it matters even in tiny amounts |
+| `ev`, `refs` | evidence strength, and keys from `refs` |
+
+Only add references you have opened and checked. The ratings were written with AI and have not been checked by a toxicologist.

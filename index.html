@@ -34,8 +34,8 @@ input[type=search],input[type=text],select{flex:1;width:100%;min-height:48px;pad
 .btn{min-height:46px;padding:8px 18px;border:0;border-radius:4px;background:var(--tag);color:var(--ink);font-weight:700}
 .btn:hover{background:#ffe172}
 .dark{background:var(--red);color:#fff}.dark:hover{background:#b81d14}
-.seg{display:flex;justify-content:center;gap:26px;margin-bottom:8px}
-.seg .btn{background:none;color:var(--board);font:800 24px/1 "Barlow Condensed",sans-serif;padding:6px 4px;border-radius:0;border-bottom:5px solid transparent}
+.seg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;margin-bottom:8px}
+.seg .btn{background:none;color:var(--board);font:800 21px/1 "Barlow Condensed",sans-serif;padding:6px 2px;border-radius:0;border-bottom:5px solid transparent}
 .seg .btn[aria-pressed=true]{border-color:var(--tag);color:var(--tag)}
 #status{padding:14px 16px;text-align:center;font-weight:600}
 #status:empty{padding:8px}
@@ -98,18 +98,32 @@ footer{font-size:14px;padding-top:26px;padding-bottom:28px;max-width:720px}
 footer a{color:var(--tag)}
 @media(min-width:760px){.shelves{grid-template-columns:repeat(4,1fr)}.try{grid-template-columns:repeat(6,1fr)}main{padding:0 16px}h1 button{font-size:92px}}
 @media(prefers-reduced-motion:reduce){.goods svg,.pic{transition:none}}
+.score .long{font-size:20px;text-align:center;max-width:120px}
+.ir{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;text-align:left;border:0;border-bottom:2px dotted #a59c84;background:none;padding:9px 0;min-height:52px;font:inherit}
+.ir:hover b,.lk:hover{color:var(--red)}
+.ir b{display:block;font-weight:500;overflow-wrap:anywhere}.ir small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.n{flex:none;display:inline-block;min-width:44px;padding:3px 6px 1px;text-align:center;color:#fff;border-radius:3px;font:900 26px/1 "Barlow Condensed",sans-serif;background:var(--soft)}
+.n.great{background:var(--great)}.n.good{background:var(--good)}.n.fair{background:var(--fair)}.n.low{background:var(--low)}
+.lk{border:0;background:none;padding:6px 0;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.receipt a{color:inherit;overflow-wrap:anywhere}.receipt ol{padding-left:22px}.receipt li{overflow-wrap:anywhere}
+textarea{display:block;width:100%;padding:10px 14px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);font:inherit}
+.receipt .btn{font-family:Barlow,sans-serif}.tools{justify-content:center;margin:12px 16px 4px}
+.slim{margin-bottom:18px}
+.receipt table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.receipt th,.receipt td{padding:9px 4px;border-bottom:2px dotted #a59c84;text-align:center;vertical-align:middle;font-weight:400;overflow-wrap:anywhere}.receipt th[scope=row]{text-align:left}.receipt th[scope=col]{vertical-align:bottom;font:800 17px/1.05 "Barlow Condensed",sans-serif}.receipt table .pic{width:64px;height:76px;font-size:32px;margin:0 auto 6px}
 </style>
 </head>
 <body>
 <header><div class="in">
   <h1><button id="home">SCF</button></h1>
   <form id="form" role="search"><input id="q" type="search" placeholder="Product or barcode" aria-label="Product name or barcode number"><button class="btn dark">Search</button></form>
-  <div class="seg" role="group" aria-label="Product type"><button class="btn" data-kind="food">Food</button><button class="btn" data-kind="beauty">Beauty</button></div>
+  <div class="seg" role="group" aria-label="Product type"><button class="btn" data-kind="food">Food</button><button class="btn" data-kind="supps">Supplements</button><button class="btn" data-kind="skin">Skincare</button><button class="btn" data-kind="makeup">Makeup</button><button class="btn" data-kind="beauty">Hair &amp; body</button><button class="btn" data-kind="house">Household</button></div>
 </div></header>
 <nav aria-label="Main"><div><button id="homeNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button><button id="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>Saved</button><button id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6"/></svg>Scan</button><button id="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg>Photo</button><button id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button></div></nav>
-<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="file" accept="image/*" hidden><input type="file" id="labelFile" accept="image/*" hidden>
 <main><div id="reader"></div><button class="btn dark" id="stop" hidden>Stop camera</button><div id="status" role="status"></div><div id="view"></div></main>
-<footer>Product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> and <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a>, written by volunteers under the Open Database License. It can be wrong or old, so check the package, especially for allergies. This app gives general information, not medical advice. It can't tell you if a product causes or prevents cancer.</footer>
+<footer>Product data comes from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener">Open Beauty Facts</a> and <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener">Open Products Facts</a>, written by volunteers under the Open Database License. It can be wrong or old, so check the package, especially for allergies. This app gives general information, not medical advice. It can't tell you if a product causes or prevents cancer.</footer>
+<script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="screens.js"></script>
 </body>
 </html>
